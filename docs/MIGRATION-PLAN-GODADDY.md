@@ -2,6 +2,13 @@
 
 Assumption (to be confirmed in Phase 1): GoDaddy is both the **registrar** (owns the domain, handles renewals and DNS) and the **web host** (runs the old WordPress site, probably behind the Sucuri firewall that came with it).
 
+**Decisions made (8 Dec 2026):**
+- The client creates and pays for their **own Render account**. The service is built fresh there from `render.yaml` (not transferred), and Admin data moves over with Admin > Export / Import.
+- The **code stays in the developer's GitHub** (`cph32789/newman`). The client's Render connects to it and deploys the `main` branch.
+- Email and everything else at GoDaddy stay exactly as they are. Only the web records change.
+- Official address: **`newmanplasticsurgery.com`** (no www). `www` redirects to it.
+- Target: **before the holidays**. The developer sits with the client in person for the GoDaddy change, so delegate access is optional.
+
 Goal: move visitors to the new site (Redesign v1) with no downtime, no lost Google ranking, no lost email, and a way back within minutes. The old site is disconnected, never deleted.
 
 ---
@@ -24,6 +31,21 @@ If the client insists on everything at GoDaddy, the fallback is a static copy of
 
 ---
 
+## Compressed schedule (launch before the holidays)
+
+Today is Tue 8 Dec. The normal plan assumes 3 weeks; this one assumes about 9 days. Target launch **Thu 17 Dec**, early morning. Fallback **Tue 22 Dec**. Do not launch on 23 Dec or later.
+
+| Date | What |
+|---|---|
+| Tue 8 – Wed 9 Dec | Client creates the Render account and adds billing. GoDaddy discovery (Phase 1) in person. Old-site backup (Phase 2). Merge this work to `main`. |
+| Thu 10 – Fri 11 Dec | Dr. Newman's content review comes back. Privacy page written. Contact form keys and recipient set. Analytics and ads tracking installed (Phase 3). |
+| Mon 14 Dec | Full test pass on phone and laptop. Written sign-off. Add both domains in Render (Phase 4). Fresh old-site backup. |
+| Tue 15 Dec | Save `dns-before.txt`. Lower TTL to 600 s (Phase 5). |
+| **Thu 17 Dec** | **Launch (Phase 6).** |
+| Fri 18 – Mon 21 Dec | Watch Search Console, 404s, the form inbox, ad landing pages. |
+
+If sign-off or the Render account slips past Mon 14 Dec, move to Tue 22 Dec rather than rush.
+
 ## Phase 0. Decisions and access (T minus 3 weeks)
 
 | # | Step | Owner |
@@ -32,7 +54,11 @@ If the client insists on everything at GoDaddy, the fallback is a static copy of
 | 0.2 | Agree the launch window (early morning, Tuesday to Thursday, no holiday). | Client, developer |
 | 0.3 | Agree who approves content (Dr. Newman) and who can say "go" on launch day. | Client |
 | 0.4 | List every person or agency with a login to the old site or GoDaddy (web designer, marketing agency, SEO). Tell them a change is coming. | Client |
-| 0.5 | Decide the official address: `newmanplasticsurgery.com` or the `www.` version. The other redirects to it. | Client, developer |
+| 0.5 | ~~Decide the official address~~ Decided: `newmanplasticsurgery.com`. `www` redirects to it. | Done |
+| 0.6 | Client creates a Render account (render.com), adds a payment method, and invites the developer as a team member. In Render, connect the GitHub repo `cph32789/newman` (the developer authorizes the Render GitHub app for it). | Client, developer |
+| 0.7 | In the client's Render: New > Blueprint > pick the repo. It creates the `newman-preview` service and a 1 GB disk (Starter plan, about $7/month plus $0.25 per GB of disk; check current pricing). Set `PREVIEW_PASSWORD`, `ADMIN_PASSWORD`, `SITE_URL`. | Developer, with the client |
+| 0.8 | Move Admin data: in the developer's current preview, Admin > Export, then Import into the client's service. Check pages, photos and the inbox look the same. | Developer |
+| 0.9 | After launch, shut down the developer's own Render service so there is only one copy that takes form submissions. | Developer |
 
 ## Phase 1. Discovery: confirm what GoDaddy actually has (T minus 3 weeks)
 
@@ -69,9 +95,9 @@ Red flags to resolve now, not on launch day:
 
 Content, photos, permissions, text and Admin items are in checklist section 4. Engineering work still to do:
 
-1. **Redirect map.** Crawl the old site (its sitemap plus Search Console) and match every old URL to a new page. Build the server support so old addresses return a permanent (301) redirect. This protects Google ranking and incoming links. This is the largest remaining task.
-2. **Bake page edits into the HTML** at publish time so Google reads edited text without running scripts.
-3. **Sitemap and robots.txt** generated for the real domain; `SITE_URL` set to the real address; share cards regenerated.
+1. ~~**Redirect map.**~~ **Built.** All 337 known old addresses map to a new page (`docs/REDIRECT-MAP.csv`: 291 exact, 19 hub, 16 close, 10 gap), served as 301s with `gclid` and `utm_*` kept. Rules live in `redesign-v1/tools/build-redirects.js`. Still to do: review the 26 "close" and "gap" rows, and the old URLs that actually get traffic (see Ads and analytics below).
+2. **Bake page edits into the HTML** at publish time so Google reads edited text without running scripts. *Not built yet.*
+3. ~~**Sitemap and robots.txt**~~ **Built.** Generated for the real domain. The site is indexable only when `SITE_URL` is set and `PREVIEW_PASSWORD` is empty, only on the official host, and never for `/admin`, `/api`, `/review`. Share cards still need regenerating after final text.
 4. **Contact form**: recipient chosen, Resend key, Turnstile keys, sender domain records (SPF, DKIM, DMARC) planned so they do not disturb the existing email records.
 5. **Security**: new Admin password, preview password gate removed at launch (not before), emailed sign-in code if built, backups of `state.json` and uploads (Admin > Export) scheduled.
 6. **Analytics, structured data (doctor, clinic, reviews), Google Business Profile links** prepared.
@@ -80,11 +106,23 @@ Content, photos, permissions, text and Admin items are in checklist section 4. E
 
 Gate: do not move to Phase 4 until all of these are ticked.
 
+### Ads and analytics continuity
+
+The goal is that ad campaigns and Analytics keep working, and old pages can be compared with new ones.
+
+1. **Same Analytics property.** Install the existing Google Analytics (GA4) measurement ID on the new site, not a new property, so history carries over. Also move over the Google Ads tag, Meta pixel and any call-tracking script. *The new site has none of these yet.* Get the IDs from the old site (Phase 2.6).
+2. **Recreate conversions.** The old site's conversions (form submit, click-to-call, thank-you page) must be rebuilt as events on the new site, or Ads shows zero conversions. List the old conversions first.
+3. **Ad landing pages.** Export every ad's final URL from Google Ads (and Meta). Run each through `docs/REDIRECT-MAP.csv`. Redirects keep clicks working and keep `gclid`, but update the final URLs to the new pages after launch so there is no extra hop. Do not rely on redirects long term.
+4. **Top pages first.** From Analytics, pull the 50 most visited old pages and check each one lands on the best new page. Fix any "close" or "gap" match that has real traffic by building the page or choosing a better target.
+5. **Comparison table.** Keep `REDIRECT-MAP.csv` with the client. In Analytics, add an annotation on launch day and compare old path against new path for the first 4 weeks.
+6. **Privacy policy page.** The old `/terms-of-use-privacy-policy` has no equivalent on the new site. Google Ads, the contact form and a medical practice all need one. Build it before launch.
+7. **Search Console.** Same domain, so no "change of address" is needed. Verify with the DNS TXT method so it survives.
+
 ## Phase 4. Connect the real domain to Render, without switching traffic (T minus 3 days)
 
-1. In the Render dashboard, open the service > Settings > Custom Domains. Add `newmanplasticsurgery.com` and `www.newmanplasticsurgery.com`. Render shows the exact DNS records it wants. Do not change DNS yet.
+1. In the **client's** Render dashboard, open the service > Settings > Custom Domains. Add `newmanplasticsurgery.com` and `www.newmanplasticsurgery.com`. Render shows the exact DNS records it wants. Do not change DNS yet.
 2. Upgrade or confirm the Render plan: always-on (no sleeping), with the disk attached.
-3. Set the environment variable `SITE_URL=https://newmanplasticsurgery.com` (this change does nothing visible until launch). Keep the preview password on for now.
+3. Set `SITE_URL=https://newmanplasticsurgery.com`. This does nothing visible while `PREVIEW_PASSWORD` is set: the site stays hidden from search until the password is removed. Check `https://<service>.onrender.com/robots.txt` says `Disallow: /`.
 4. Set up an uptime monitor for both the old and new addresses.
 
 ## Phase 5. Lower the risk (T minus 2 days)
@@ -101,18 +139,19 @@ Do these in order. Have the client on a call.
 
 1. **Pause point**: confirm that Dr. Newman's sign-off exists and the backup is fresh. If anything is missing, stop.
 2. Final **Publish** in the Admin, so the live data is current.
-3. Remove `PREVIEW_PASSWORD` in Render (the gate comes off). Render redeploys in about a minute. The new site is now public on its Render address but not yet on the real domain.
+3. Remove `PREVIEW_PASSWORD` in Render (the gate comes off). Render redeploys in about a minute. The new site is now public on its Render address but not yet on the real domain. The Render address keeps saying noindex, so Google only indexes the real domain.
 4. **GoDaddy DNS changes** (My Products > Domain > DNS):
    - Edit the `@` **A record** to the address Render shows. Delete any other A record for `@`.
    - Delete any **AAAA** record for `@` and for `www` (or change it to Render's IPv6 only if Render gives one).
-   - Edit the `www` **CNAME** to the Render hostname Render shows (for example `newman-preview.onrender.com`).
+   - Edit the `www` **CNAME** to the Render hostname Render shows (the hostname of the **client's** service, ending `.onrender.com`).
    - Leave MX, TXT (email, verification), SRV, and every subdomain exactly as they are.
 5. If a Sucuri cloud proxy was in front: in the Sucuri or GoDaddy Website Security dashboard, make sure the site is not still being proxied for this domain. Do not cancel the plan.
 6. In Render, wait for both domains to show **Verified**, and the HTTPS certificate to show **Issued** (minutes to an hour).
 7. **Check from outside**: phone on mobile data and a laptop on a different network, both addresses, with a private window (to skip caches). Use a DNS checker (such as dnschecker.org) to watch the change spread.
-8. Run the **post-launch verification** (checklist section 7): every menu page, a real contact form submission, 20 old URLs, the 18+ gate, the Admin, the phone numbers, HTTPS.
-9. **Go or roll back.** If anything critical fails and cannot be fixed in 15 minutes, follow the rollback below.
-10. When everything passes: tell the office the new site is live.
+8. Check the switch: `https://newmanplasticsurgery.com/robots.txt` allows crawling and lists the sitemap; `curl -I` on the home page shows **no** `X-Robots-Tag`; `https://www.newmanplasticsurgery.com` redirects to the apex; an old address with `?gclid=test` redirects and keeps `gclid`.
+9. Run the **post-launch verification** (checklist section 7): every menu page, a real contact form submission, 20 old URLs, the 18+ gate, the Admin, the phone numbers, HTTPS.
+10. **Go or roll back.** If anything critical fails and cannot be fixed in 15 minutes, follow the rollback below.
+11. When everything passes: tell the office the new site is live.
 
 ### Rollback (anytime in the first 90 days)
 1. Open `dns-before.txt`.
@@ -152,7 +191,10 @@ Do these in order. Have the client on a call.
 
 | Risk | Effect | Prevention |
 |---|---|---|
-| Old URLs not redirected | Lost Google ranking, broken links | Phase 3.1, test 20+ URLs on launch day |
+| Old URLs not redirected | Lost Google ranking, broken links | Redirect map built; test 20+ URLs on launch day |
+| Ads and conversions stop reporting | Wasted ad spend, no lead data | Ads and analytics section; test conversions before launch |
+| Site left `noindex` | Disappears from Google | Indexing switch needs `SITE_URL` set and the password removed; check on launch day |
+| Client's Render billing lapses | Site goes down | Client adds a card that will not expire; alerts to the office email |
 | Email records edited by mistake | Practice email stops | Only change `@` A and `www` CNAME. Save `dns-before.txt` |
 | Old AAAA (IPv6) left in place | Some visitors still see the old site | Phase 1 and 6 remove it |
 | CAA record blocks HTTPS | Certificate error | Phase 1 check |
@@ -164,15 +206,17 @@ Do these in order. Have the client on a call.
 | Content not approved | Wrong medical claims live | Written sign-off before Phase 6 |
 
 ## What we still need to build before Phase 6
-1. The old-to-new **redirect map** and the server support for it.
-2. Page edits baked into the published HTML.
-3. Sitemap, robots.txt and canonical links set for the real domain.
+Done: redirect map and server support, sitemap, robots.txt, indexing switch, canonical host (`www` to apex).
+1. Page edits baked into the published HTML.
+2. Privacy policy / terms page (the old one has no match).
+3. Analytics, Ads, Meta and call-tracking tags, and conversion events.
 4. Contact form configuration (recipient, keys, DNS for sender).
 5. Emailed 6-digit Admin sign-in code, and an automated backup of site data.
+6. Merge this work to `main`: Render deploys `main`.
 
 ## What we need from the client
-1. GoDaddy delegate access (Phase 0.1) and the email-system details.
-2. The decision on the official address (with or without www).
+1. The Render account with billing (Phase 0.6), and GoDaddy access with the developer in person.
+2. Google Analytics, Ads and Meta account access (or the IDs), and the list of conversions.
 3. Written content approval from Dr. Newman and the photo permissions.
 4. The launch date and a contact person on the day.
 5. The contact form recipient address.

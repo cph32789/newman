@@ -1,6 +1,10 @@
 # Launch checklist: newmanplasticsurgery.com (Redesign v1)
 
-Status: DRAFT for review. Nothing here has been done yet. Tick each box as you go and write the date and initials beside it.
+Status: DRAFT for review. Tick each box as you go and write the date and initials beside it.
+
+**Decisions (8 Dec 2026):** client creates and pays for their own Render account. Code stays in the developer's GitHub. Email and all other GoDaddy settings stay as they are. Official address is `newmanplasticsurgery.com` (no www). Target launch Thu 17 Dec, fallback Tue 22 Dec. See `docs/MIGRATION-PLAN-GODADDY.md` for the schedule.
+
+**Built since the first draft:** the redirect map (`docs/REDIRECT-MAP.csv`), 301 redirects that keep `gclid` and `utm_*`, `robots.txt`, `sitemap.xml`, the indexing switch, and `www` to apex.
 
 ## 0. What we know about the current site
 
@@ -63,7 +67,7 @@ Content and sign-off:
 Settings that must change from preview to real:
 - [ ] `SITE_URL` set to `https://newmanplasticsurgery.com` (canonical links, share cards, sitemap).
 - [ ] Preview password gate **turned off** (remove `PREVIEW_PASSWORD`) so visitors and Google can see the site.
-- [ ] Search engines allowed (no "noindex"). Confirm `robots.txt` and `sitemap.xml` exist and are correct.
+- [ ] Search engines allowed. The site is indexable only when `SITE_URL` is set **and** `PREVIEW_PASSWORD` is empty. Confirm `/robots.txt` allows crawling and `/sitemap.xml` lists about 53 pages.
 - [ ] Admin password changed from the preview one and stored in a password manager. Emailed sign-in code added (planned).
 - [ ] Contact form: recipient address chosen, Resend (email) key added, Turnstile (spam check) keys added, a real test message received. ______
 - [ ] Email deliverability records added for the form's sender (SPF, DKIM, DMARC), in a way that does not break the existing email (see step 1).
@@ -71,12 +75,22 @@ Settings that must change from preview to real:
 - [ ] Page edits baked into the HTML (so Google sees edited text without running scripts). *To build before launch.*
 
 Redirects (protects Google ranking, the most common thing to get wrong):
-- [ ] Match every old URL in `old-urls.csv` to its new page. Old WordPress paths such as `/facelift/` must 301-redirect to the right new page. *The redirect list and the server support still need to be built.* ______
-- [ ] Test the full list after the redirect list is loaded. Anything left over gets sent to the nearest page, not a 404.
+- [x] Redirect map built: 337 old URLs in `docs/REDIRECT-MAP.csv` (291 exact, 19 hub, 16 close, 10 gap). Server support done.
+- [ ] Review the 16 "close" and 10 "gap" rows with the client. Decide which need a real page (privacy policy, skin cancer reconstruction, facial implants, acne, dermaplaning).
+- [ ] Compare against `old-urls.csv` from Search Console and Analytics: any old URL with traffic that is not in the map gets added.
+- [ ] Test 20+ old URLs on the live domain after launch (with `?gclid=test` on a few).
+
+Ads and analytics:
+- [ ] Google Analytics (GA4) measurement ID, Google Ads tag, Meta pixel and call-tracking script installed on the new site. *Not done: the new site has none yet.*
+- [ ] Old conversions listed and rebuilt as events (form submit, click-to-call). Tested.
+- [ ] Every ad final URL exported and matched with `REDIRECT-MAP.csv`. Updated to the new pages after launch.
+- [ ] Privacy policy page built and linked in the footer and the form.
 
 Domain on Render:
-- [ ] Add `newmanplasticsurgery.com` and `www.newmanplasticsurgery.com` as custom domains in the Render dashboard. Render shows the exact DNS records to create. Leave this page open. Do not change DNS yet.
-- [ ] Pick the one official address (with or without www) and redirect the other to it.
+- [ ] Client has a Render account with billing; developer invited; service created from the Blueprint; Admin data exported and imported.
+- [ ] Add `newmanplasticsurgery.com` and `www.newmanplasticsurgery.com` as custom domains in the **client's** Render dashboard. Render shows the exact DNS records to create. Leave this page open. Do not change DNS yet.
+- [x] Official address decided: `newmanplasticsurgery.com`. The server redirects `www` to it automatically once live.
+- [ ] `render.yaml` and the redirect work merged to `main` (Render deploys `main`).
 
 Reliability:
 - [ ] Render plan confirmed to stay always-on (no sleeping). Disk attached. Backups: copy `state.json` and `/uploads` off Render weekly (Admin > Export). A test restore done once.

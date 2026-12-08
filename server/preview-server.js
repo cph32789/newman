@@ -18,6 +18,9 @@
  *   ADMIN_PASSWORD     password for /admin (defaults to PREVIEW_PASSWORD)
  *   SESSION_SECRET     random string that signs cookies (Render can generate it)
  *   DATA_DIR           where to keep saved data (use the Render disk, e.g. /var/data)
+ *   SITE_URL           the real public address, e.g. https://newmanplasticsurgery.com
+ *                      The site is "live" (indexable by Google) ONLY when SITE_URL is set AND PREVIEW_PASSWORD is empty.
+ *                      Otherwise every response says noindex, so a mistake can never publish the preview.
  *   RESEND_API_KEY, MAIL_FROM, NOTIFY_TO   optional: email new requests
  *   TURNSTILE_SITE_KEY, TURNSTILE_SECRET   optional: human check on the form
  *   PORT               set by Render
@@ -38,6 +41,12 @@ const PASS = process.env.PREVIEW_PASSWORD || '';
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || PASS;
 const SECRET = process.env.SESSION_SECRET || crypto.createHash('sha256').update('nps|' + PASS + '|' + ADMIN_PASS).digest('hex');
 const PORT = +process.env.PORT || 8080;
+let SITE = null;                                   // canonical public address (only used when live)
+try { if (process.env.SITE_URL) { const u = new URL(process.env.SITE_URL); SITE = { origin: u.origin, host: u.host.toLowerCase() }; } } catch (e) { console.error('SITE_URL is not a valid address, ignoring it:', process.env.SITE_URL); }
+const LIVE = !!SITE && !PASS;                      // live = public and indexable on the canonical host
+const NEVER_INDEX = /^\/(admin|api|review|__gate|uploads\/?$)(\/|$)/;   // private areas stay out of search even when live
+let REDIRECTS = { exact: {}, galleries: {}, hubs: [], prefixes: [] };
+try { REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'redesign-v1', 'data', 'redirects.json'), 'utf8')); } catch (e) { console.warn('No redirects.json found (old addresses will 404):', e.message); }
 fs.mkdirSync(DATA, { recursive: true });
 
 /* ------------------------------------------------------------------ saved state */
@@ -86,7 +95,9 @@ const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress 
 /* ------------------------------------------------------------------ helpers */
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 function send(res, code, body, headers) {
-  res.writeHead(code, Object.assign({ 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' }, headers));
+  const h = Object.assign({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' }, headers);
+  if (!res.indexable) h['X-Robots-Tag'] = 'noindex, nofollow';      // default is NOT indexable; the request handler opts a response in
+  res.writeHead(code, h);
   res.end(body);
 }
 const json = (res, code, obj) => send(res, code, JSON.stringify(obj), { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -136,7 +147,7 @@ function rebuild(origin) {
     const tmp = path.join(DATA, 'build-tmp'), stf = path.join(DATA, 'published-state.json');
     fs.rmSync(tmp, { recursive: true, force: true });
     fs.writeFileSync(stf, JSON.stringify(state.published));
-    execFile(process.execPath, [path.join(ROOT, 'tools', 'build-procedures.js')], { env: Object.assign({}, process.env, { NPS_OUT: tmp, NPS_STATE: stf, SITE_URL: origin + '/' }), timeout: 120000 }, (err, out, errout) => {
+    execFile(process.execPath, [path.join(ROOT, 'tools', 'build-procedures.js')], { env: Object.assign({}, process.env, { NPS_OUT: tmp, NPS_STATE: stf, SITE_URL: (LIVE ? SITE.origin : origin) + '/' }), timeout: 120000 }, (err, out, errout) => {
       if (err) { console.error('build failed', errout || err); fs.rmSync(tmp, { recursive: true, force: true }); resolve({ ok: false, error: String(errout || err).slice(0, 400) }); return; }
       fs.rmSync(BUILD + '-old', { recursive: true, force: true });
       if (fs.existsSync(BUILD)) fs.renameSync(BUILD, BUILD + '-old');
@@ -177,7 +188,7 @@ function transform(html, req, isAdmin, urlPath) {
   if (isAdmin) SHARED_KEYS.forEach(k => { if (k in state.shared) view[k] = state.shared[k]; });
   html = siteText(html, view['nps.siteEdits']);
   if (!isAdmin) html = stripLinks(html, hiddenPages());
-  html = html.split('https://cph32789.github.io/newman/redesign-v1/').join(origin + '/');
+  html = html.split('https://cph32789.github.io/newman/redesign-v1/').join((LIVE ? SITE.origin : origin) + '/');
   const cfg = { endpoint: '/api/contact' }; if (process.env.TURNSTILE_SITE_KEY) cfg.turnstileSiteKey = process.env.TURNSTILE_SITE_KEY;
   const j = o => JSON.stringify(o).replace(/</g, '\\u003c').split('\u2028').join('').split('\u2029').join('');
   const head = `<script>window.__NPS_STATE__=${j(view)};window.__NPS_KEYS__=${j(ALL_KEYS)};window.__NPS_ADMIN__=${isAdmin};window.__NPS_CFG__=${j(cfg)};</script><script src="/assets/js/sync.js"></script>`;
@@ -242,11 +253,55 @@ function findFile(urlPath) {
   return null;
 }
 
+/* ------------------------------------------------------------------ old-address redirects (see tools/build-redirects.js) */
+function legacyTarget(p) {
+  const clean = x => x.replace(/\/+$/, '') || '/';
+  const q = clean(p.replace(/\/page\/\d+\/?$/, '').replace(/\.html$/, ''));
+  if (REDIRECTS.exact[q]) return REDIRECTS.exact[q];
+  return null;
+}
+function legacyFallback(p) {          // old-site addresses we never saw (new gallery photos, extra pages): same rules as the table
+  const q = (p.replace(/\/page\/\d+\/?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/');
+  const segs = q.split('/').filter(Boolean);
+  for (let i = segs.length - 1; i >= 0; i--) if (REDIRECTS.galleries[segs[i]]) return '/procedures/' + REDIRECTS.galleries[segs[i]] + '/#results';
+  if (segs.length && REDIRECTS.hubs.includes(segs[segs.length - 1])) return '/results/';
+  for (const [pre, to] of REDIRECTS.prefixes) if (q === pre.replace(/\/$/, '') || q.startsWith(pre)) return to;
+  return null;
+}
+function redirect(res, target, search) {      // 301, keeping ?utm_* / gclid so ads and Analytics still see the campaign
+  const i = target.indexOf('#'), pathPart = i < 0 ? target : target.slice(0, i), hash = i < 0 ? '' : target.slice(i);
+  return send(res, 301, '', { Location: pathPart + (search || '') + hash, 'Cache-Control': 'public, max-age=3600' });
+}
+
+/* ------------------------------------------------------------------ robots.txt and sitemap.xml */
+function robotsTxt(indexable) {
+  if (!indexable) return 'User-agent: *\nDisallow: /\n';
+  return 'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /review/\n\nSitemap: ' + SITE.origin + '/sitemap.xml\n';
+}
+function sitemapXml() {
+  const skip = new Set(['admin', 'assets', 'data', 'review', 'tools', 'procedures', 'uploads', ...hiddenPages()]), urls = new Map();
+  const add = (rel, file) => { try { urls.set(rel, fs.statSync(file).mtime.toISOString().slice(0, 10)); } catch (e) {} };
+  if (fs.existsSync(path.join(ROOT, 'index.html'))) add('/', path.join(ROOT, 'index.html'));
+  for (const d of fs.readdirSync(ROOT)) if (!skip.has(d) && fs.existsSync(path.join(ROOT, d, 'index.html'))) add('/' + d + '/', path.join(ROOT, d, 'index.html'));
+  for (const base of [ROOT, BUILD]) {            // procedure pages: the published rebuild wins over the files in the repo
+    const dir = path.join(base, 'procedures'); if (!fs.existsSync(dir)) continue;
+    for (const d of fs.readdirSync(dir)) if (!removed.includes(d) && fs.existsSync(path.join(dir, d, 'index.html'))) add('/procedures/' + d + '/', path.join(dir, d, 'index.html'));
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    [...urls].sort((a, b) => a[0].localeCompare(b[0])).map(([u, d]) => '  <url><loc>' + esc(SITE.origin + u) + '</loc><lastmod>' + d + '</lastmod></url>').join('\n') + '\n</urlset>\n';
+}
+
 /* ------------------------------------------------------------------ server */
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname, ck = cookies(req);
     if (p === '/healthz') return send(res, 200, 'ok', { 'Content-Type': 'text/plain' });
+
+    /* live site only: www and every other spelling go to the one official address; only that host may be indexed */
+    const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+    if (LIVE && reqHost === 'www.' + SITE.host && (req.method === 'GET' || req.method === 'HEAD')) return send(res, 301, '', { Location: SITE.origin + req.url });
+    res.indexable = LIVE && reqHost === SITE.host && !NEVER_INDEX.test(p);
+    if (p === '/robots.txt') return send(res, 200, req.method === 'HEAD' ? '' : robotsTxt(LIVE && reqHost === SITE.host), { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
 
     /* gate */
     const gated = !!PASS, inGate = !gated || checkToken('gate', ck.nps_gate);
@@ -310,8 +365,12 @@ const server = http.createServer(async (req, res) => {
 
     /* files */
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed', { 'Content-Type': 'text/plain' });
+    if (p === '/sitemap.xml') return LIVE ? send(res, 200, req.method === 'HEAD' ? '' : sitemapXml(), { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }) : send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+    { const lt = legacyTarget(p); if (lt && lt.split('#')[0] !== p) return redirect(res, lt, url.search); }   // old WordPress address -> its new page
     if (!isAdmin) { const seg = p.split('/')[1]; if (seg && hiddenPages().includes(seg)) { return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' }); } }
     let file = findFile(p === '/admin' ? '/admin/' : p);
+    if (!file) { const lf = legacyFallback(p); if (lf && lf.split('#')[0] !== p) return redirect(res, lf, url.search); }
+    if (file && !/\.[a-z0-9]+$/i.test(p) && !p.endsWith('/') && path.basename(file) === 'index.html') return redirect(res, p + '/', url.search);   // relative links need the trailing slash
     if (!file) { const nf = findFile('/404.html'); return send(res, 404, nf ? fs.readFileSync(nf) : 'Not found', { 'Content-Type': nf ? MIME['.html'] : 'text/plain' }); }
     const ext = path.extname(file).toLowerCase();
     if (ext === '.html') {
@@ -321,7 +380,7 @@ const server = http.createServer(async (req, res) => {
     const st = fs.statSync(file), etag = '"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"';
     const cache = file.startsWith(UPLOADS) ? 'public, max-age=31536000, immutable' : /\/(sync|overrides|admin-shell|pagekit|pageedits|admin-list)\.js$/.test(file) ? 'no-cache' : /\.(webp|jpe?g|png|svg|woff2?)$/.test(ext) ? 'public, max-age=86400' : 'public, max-age=300';
     if (req.headers['if-none-match'] === etag) return send(res, 304, '', { ETag: etag, 'Cache-Control': cache });
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': st.size, ETag: etag, 'Cache-Control': cache, 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, Object.assign({ 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': st.size, ETag: etag, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' }, res.indexable ? {} : { 'X-Robots-Tag': 'noindex, nofollow' }));
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   } catch (e) {

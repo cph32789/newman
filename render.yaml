@@ -23,7 +23,9 @@ services:
         value: "22"
       - key: SESSION_SECRET
         generateValue: true
-      - key: PREVIEW_PASSWORD     # the password for the whole preview (enter it in Render)
+      - key: SITE_URL             # the real address, https://newmanplasticsurgery.com. The site is only indexable when this is set AND PREVIEW_PASSWORD is empty.
+        sync: false
+      - key: PREVIEW_PASSWORD     # the password for the whole preview (enter it in Render). Remove it on launch day.
         sync: false
       - key: ADMIN_PASSWORD       # optional: a separate password for /admin (defaults to the preview password)
         sync: false
