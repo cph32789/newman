@@ -764,7 +764,7 @@ function buildPrivacy() {
   <div class="wrap" style="max-width:52rem">
     <p class="eyebrow">Privacy policy</p>
     <h2 id="ppT" class="h2" style="margin-top:14px">Your privacy <em>is important to us.</em></h2>
-    <p style="margin-top:14px">It is Newman Plastic Surgery’s policy to respect your privacy regarding any information we may collect while operating our website. We have developed this privacy policy so you can understand how we collect, use, communicate, disclose and otherwise make use of personal information.</p>
+    <p style="margin-top:14px">It is Newman Plastic Surgery’s policy to respect your privacy regarding any information we may collect while operating our website. Accordingly, we have developed this privacy policy in order for you to understand how we collect, use, communicate, disclose and otherwise make use of personal information. We have outlined our privacy policy below.</p>
     <ul class="dotsl" style="margin-top:18px">
       ${li('We will collect personal information by lawful and fair means and, where appropriate, with the knowledge or consent of the individual concerned.')}
       ${li('Before or at the time of collecting personal information, we will identify the purposes for which information is being collected.')}
@@ -774,7 +774,7 @@ function buildPrivacy() {
       ${li('We will make readily available to customers information about our policies and practices relating to the management of personal information.')}
       ${li('We will only retain personal information for as long as necessary for the fulfillment of those purposes.')}
     </ul>
-    <p style="margin-top:18px">We are committed to conducting our business in accordance with these principles in order to ensure that the confidentiality of personal information is protected and maintained. Newman Plastic Surgery may change this privacy policy from time to time.</p>
+    <p style="margin-top:18px">We are committed to conducting our business in accordance with these principles in order to ensure that the confidentiality of personal information is protected and maintained. Newman Plastic Surgery may change this privacy policy from time to time at Newman Plastic Surgery’s sole discretion.</p>
   </div>
 </section>
 
@@ -804,7 +804,7 @@ function buildPrivacy() {
     <h2 id="tsT" class="h2" style="margin-top:14px">Using this <em>website.</em></h2>
     <h3 style="margin-top:22px">1. Terms</h3>
     <p style="margin-top:8px">By accessing the website at newmanplasticsurgery.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws. If you do not agree with any of these terms, you are prohibited from using or accessing this site. The materials contained in this website are protected by applicable copyright and trademark law.</p>
-    <h3 style="margin-top:22px">2. Use license</h3>
+    <h3 style="margin-top:22px">2. Use License</h3>
     <p style="margin-top:8px">Permission is granted to temporarily download one copy of the materials (information or software) on Newman Plastic Surgery’s website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:</p>
     <ul class="dotsl" style="margin-top:12px">
       ${li('modify or copy the materials;')}
@@ -825,7 +825,7 @@ function buildPrivacy() {
     <p style="margin-top:8px">Newman Plastic Surgery has not reviewed all of the sites linked to its website and is not responsible for the contents of any such linked site. The inclusion of any link does not imply endorsement by Newman Plastic Surgery of the site. Use of any such linked website is at the user’s own risk.</p>
     <h3 style="margin-top:22px">7. Modifications</h3>
     <p style="margin-top:8px">Newman Plastic Surgery may revise these terms of service for its website at any time without notice. By using this website you are agreeing to be bound by the then current version of these terms of service.</p>
-    <h3 style="margin-top:22px">8. Governing law</h3>
+    <h3 style="margin-top:22px">8. Governing Law</h3>
     <p style="margin-top:8px">These terms and conditions are governed by and construed in accordance with the laws of Florida and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location.</p>
   </div>
 </section>`;

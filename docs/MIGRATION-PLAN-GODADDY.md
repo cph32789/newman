@@ -69,7 +69,7 @@ All must be yes, or launch moves to Tue 15 Dec:
 ### What I already did (Wed 9 Dec)
 - Indexing switch, `robots.txt`, `sitemap.xml`, canonical host (`www` to apex).
 - Redirect map for all 337 old URLs, with `gclid` and `utm_*` kept.
-- **Privacy & terms page** (`/privacy/`): the practice's own terms and privacy policy word for word, plus a plain-language "what this website collects" section. The old `/terms-of-use-privacy-policy` redirects to it. Footer link added on every page.
+- **Privacy & terms page** (`/privacy/`): the practice's own terms of service and privacy-policy wording from the old site (carried over unchanged), plus a plain-language "what this website collects" section. The old `/terms-of-use-privacy-policy` redirects to it. Footer link added on every page.
 - **Removed preview wording** from every public page: the footer said "Independent design preview, not the live practice website", and the form said "this form does not send anything yet" and "Nothing has been sent or saved". The form already sends to the server.
 
 ## Phase 0. Decisions and access (T minus 3 weeks)
