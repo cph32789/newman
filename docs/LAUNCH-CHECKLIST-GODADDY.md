@@ -118,11 +118,12 @@ Checked all 383 pages of the mirror (`original/`) for legal notices, tracking, f
 - [ ] Confirm which Google account owns each verification tag.
 
 **Contact details and profiles**
-- The old contact page publishes **`info@`**, **`billing@`** and fax **407.481.9506**. The new site shows only the fax (on the Location page) and publishes no email addresses by design (spam). [ ] Decide: add a billing contact to Insurance & financing?
-- Old social links include **Twitter/X (`@npsorlando`)** and **LinkedIn (company page)**. The new site has Instagram, Facebook, YouTube and Pinterest only. [ ] Add them or drop them on purpose.
+- [x] **Done (9 Dec).** The old contact page's details are now on the new site: `info@newmanplasticsurgery.com` and `billing@newmanplasticsurgery.com` (Location page, Insurance & financing, footer, privacy page), plus fax 407.481.9506 in the footer. Publishing the addresses was the client's decision; it makes them scrapable by spam bots (the form's spam protection no longer covers email sent straight to `info@`).
+- [x] **Done (9 Dec).** Twitter (`@npsorlando`) and LinkedIn (company page) added to the footer, menu and home page social buttons, matching the old site's six links.
 
 **Credentials**
-- The old site says Dr. Newman is "**board certified by the American Board of Plastic Surgery**" and "all clinical staff are board-certified", and its home page was titled "Board-Certified Plastic Surgeon". The new site's visible text does **not** say this anywhere (only the page description does). [ ] Dr. Newman to confirm the exact wording, then add it to Meet Dr. Newman and the home page.
+- **Correction:** an earlier version of this audit said the new site did not state Dr. Newman's board certification. That was wrong: the Meet Dr. Newman page and the home page already say "board certified by the American Board of Plastic Surgery", and Dzi is listed as a board certified physician assistant.
+- [x] **Done (9 Dec).** Added what was actually missing, using the old site's wording: "All clinical staff are board-certified in their fields, meaning they have undergone extensive training and rigorous testing to achieve this status." (Our team and Meet pages), and the home page title now reads "Board-Certified Plastic Surgeon Orlando, FL | Newman Plastic Surgery" as on the old site.
 
 **Already known (no old-site equivalent)**
 - Skin cancer reconstruction, facial implants, acne treatment and dermaplaning pages (see `docs/REDIRECT-MAP.csv`, "gap" rows).

@@ -697,7 +697,7 @@ function buildInsurance() {
     <div class="pmain"><p class="eyebrow">Patient financing</p><h2 id="fnT" class="h2">Cosmetic care that is <em>within reach.</em></h2></div>
     <div>
       <p style="color:rgba(255,251,244,.86);max-width:36em">Cosmetic procedures are affordable at Newman Plastic Surgery. We accept all major credit cards and CareCredit (restrictions apply).</p>
-      <p style="color:rgba(255,251,244,.86);max-width:36em;margin-top:14px">For billing and insurance questions, or for more information, please contact the office.</p>
+      <p style="color:rgba(255,251,244,.86);max-width:36em;margin-top:14px">For billing and insurance questions, or for more information, please contact the office or email <a href="mailto:billing@newmanplasticsurgery.com" style="color:inherit;text-decoration:underline">billing@newmanplasticsurgery.com</a>.</p>
       <div class="acts" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px"><a class="btn btn--champagne" href="tel:+14074819505"><svg><use href="#i-phone"/></svg>Call the office</a><a class="btn btn--line" style="color:var(--paper);border-color:rgba(255,251,244,.4)" href="../your-visit/#questions">Common questions</a></div>
     </div>
   </div>
@@ -731,8 +731,8 @@ function buildLocation() {
   <div class="mcards">
     <div class="mcard static"><small class="eyebrow">Address</small><b style="font-size:24px">444 North Mills Avenue<br>Orlando, Florida 32803</b><a class="btn btn--ink btn--sm" style="align-self:flex-start;margin-top:auto" href="${MAPS}" target="_blank" rel="noopener">Get directions</a></div>
     <div class="mcard static"><small class="eyebrow">Call</small><b style="font-size:34px">407.481.9505</b><span>Fax 407.481.9506</span><a class="btn btn--line btn--sm" style="align-self:flex-start;margin-top:auto" href="tel:+14074819505"><svg><use href="#i-phone"/></svg>Call now</a></div>
-    <div class="mcard static"><small class="eyebrow">Write to us</small><b style="font-size:24px">Send a message</b><span>Use the form below. Please do not include private medical details.</span><a class="btn btn--line btn--sm" style="align-self:flex-start;margin-top:auto" href="#consult">Request a consultation</a></div>
-    <div class="mcard static"><small class="eyebrow">Billing &amp; insurance</small><b style="font-size:24px">Questions about paying?</b><span>Our team can help with billing and insurance inquiries.</span><a class="btn btn--line btn--sm" style="align-self:flex-start;margin-top:auto" href="../insurance-financing/">Insurance &amp; financing</a></div>
+    <div class="mcard static"><small class="eyebrow">Write to us</small><b style="font-size:24px">Send a message</b><span>Use the form below, or email us. Please do not include private medical details.</span><a class="link" style="align-self:flex-start;margin-bottom:14px" href="mailto:info@newmanplasticsurgery.com">info@newmanplasticsurgery.com</a><a class="btn btn--line btn--sm" style="align-self:flex-start;margin-top:auto" href="#consult">Request a consultation</a></div>
+    <div class="mcard static"><small class="eyebrow">Billing &amp; insurance</small><b style="font-size:24px">Questions about paying?</b><span>Our team can help with billing and insurance inquiries.</span><a class="link" style="align-self:flex-start;margin-bottom:14px" href="mailto:billing@newmanplasticsurgery.com">billing@newmanplasticsurgery.com</a><a class="btn btn--line btn--sm" style="align-self:flex-start;margin-top:auto" href="../insurance-financing/">Insurance &amp; financing</a></div>
   </div>
 </section>
 <section class="section" aria-labelledby="drT">
@@ -794,7 +794,7 @@ function buildPrivacy() {
       ${li('<b>Children.</b> This website is intended for adults. We do not knowingly collect information from children under 13.')}
       ${li('<b>Your choices.</b> To ask what we have received from you, or to ask us to delete a consultation request, call or write to us below.')}
     </ul>
-    <p style="margin-top:18px"><b>Contact us:</b> Newman Plastic Surgery, 444 North Mills Avenue, Orlando, Florida 32803 · <a class="link" href="tel:+14074819505">407.481.9505</a></p>
+    <p style="margin-top:18px"><b>Contact us:</b> Newman Plastic Surgery, 444 North Mills Avenue, Orlando, Florida 32803 · <a class="link" href="tel:+14074819505">407.481.9505</a> · <a class="link" href="mailto:info@newmanplasticsurgery.com">info@newmanplasticsurgery.com</a></p>
   </div>
 </section>
 

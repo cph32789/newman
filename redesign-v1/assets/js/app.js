@@ -15,7 +15,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(name, cls) { return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
-  var PLAT = { instagram: 'ig', facebook: 'fb', youtube: 'yt', pinterest: 'pin' };
+  var PLAT = { instagram: 'ig', facebook: 'fb', youtube: 'yt', pinterest: 'pin', twitter: 'tw', linkedin: 'in' };
 
   var tabs = $$('.tab[data-tab]');
   function setTab(name) { tabs.forEach(function (t) { t.setAttribute('aria-current', t.getAttribute('data-tab') === name); }); }
@@ -261,7 +261,7 @@
 
   /* ---------- Social ---------- */
   function renderSocial() {
-    var keys = ['instagram', 'facebook', 'youtube', 'pinterest'];
+    var keys = ['instagram', 'facebook', 'youtube', 'pinterest', 'twitter', 'linkedin'];
     if ($('#socialBtns')) $('#socialBtns').innerHTML = keys.map(function (k) { var s = SITE.social[k]; return '<a class="sbtn" href="' + s.url + '" target="_blank" rel="noopener">' + ic(PLAT[k]) + s.label + '</a>'; }).join('');
     var dots = keys.map(function (k) { var s = SITE.social[k]; return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' + ic(PLAT[k]) + '</a>'; }).join('');
     $('#footSocials').innerHTML = dots; $('#menuSocials').innerHTML = dots;

@@ -11,7 +11,7 @@ a different kind of bot, and together they stop almost all of it.
 
 | # | Layer | What it stops | Where | Status |
 |---|---|---|---|---|
-| 1 | **Email address never published** (no `mailto:`, not in page code or structured data) | Bots that scrape websites for addresses | Page | **Live** |
+| 1 | **Email address never published** (no `mailto:`, not in page code or structured data) | Bots that scrape websites for addresses | Page | **Not applied.** The practice chose to publish `info@` and `billing@` as on the old site (9 Dec 2026). The form's own notification address is still never published. |
 | 2 | **Honeypot field** (invisible; people never fill it) | Simple form-filling bots | Page + server | **Live** (server re-checks) |
 | 3 | **Time trap** (needs several seconds of real activity) | Bots that submit instantly | Page + server | **Live** (server re-checks) |
 | 4 | **Human-activity check** (real pointer/keyboard events) | Scripted submissions | Page + server | **Live** |
