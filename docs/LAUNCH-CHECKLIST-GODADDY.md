@@ -2,7 +2,7 @@
 
 Status: DRAFT for review. Tick each box as you go and write the date and initials beside it.
 
-**Decisions (8 Dec 2026):** client creates and pays for their own Render account. Code stays in the developer's GitHub. Email and all other GoDaddy settings stay as they are. Official address is `newmanplasticsurgery.com` (no www). Target launch Thu 17 Dec, fallback Tue 22 Dec. See `docs/MIGRATION-PLAN-GODADDY.md` for the schedule.
+**Decisions (8 Dec 2026):** client creates and pays for their own Render account. Code stays in the developer's GitHub. Email and all other GoDaddy settings stay as they are. Official address is `newmanplasticsurgery.com` (no www). Target launch **Fri 11 Dec** (early morning, in person with the client), fallback Tue 15 Dec. See `docs/MIGRATION-PLAN-GODADDY.md` for the day-by-day schedule and the Thursday 5 pm go/no-go list.
 
 **Built since the first draft:** the redirect map (`docs/REDIRECT-MAP.csv`), 301 redirects that keep `gclid` and `utm_*`, `robots.txt`, `sitemap.xml`, the indexing switch, and `www` to apex.
 
@@ -75,8 +75,8 @@ Settings that must change from preview to real:
 - [ ] Page edits baked into the HTML (so Google sees edited text without running scripts). *To build before launch.*
 
 Redirects (protects Google ranking, the most common thing to get wrong):
-- [x] Redirect map built: 337 old URLs in `docs/REDIRECT-MAP.csv` (291 exact, 19 hub, 16 close, 10 gap). Server support done.
-- [ ] Review the 16 "close" and 10 "gap" rows with the client. Decide which need a real page (privacy policy, skin cancer reconstruction, facial implants, acne, dermaplaning).
+- [x] Redirect map built: 337 old URLs in `docs/REDIRECT-MAP.csv` (292 exact, 19 hub, 16 close, 9 gap). Server support done.
+- [ ] Review the 16 "close" and 9 "gap" rows with the client (after launch is fine). Decide which need a real page (skin cancer reconstruction, facial implants, acne, dermaplaning).
 - [ ] Compare against `old-urls.csv` from Search Console and Analytics: any old URL with traffic that is not in the map gets added.
 - [ ] Test 20+ old URLs on the live domain after launch (with `?gclid=test` on a few).
 
@@ -84,7 +84,8 @@ Ads and analytics:
 - [ ] Google Analytics (GA4) measurement ID, Google Ads tag, Meta pixel and call-tracking script installed on the new site. *Not done: the new site has none yet.*
 - [ ] Old conversions listed and rebuilt as events (form submit, click-to-call). Tested.
 - [ ] Every ad final URL exported and matched with `REDIRECT-MAP.csv`. Updated to the new pages after launch.
-- [ ] Privacy policy page built and linked in the footer and the form.
+- [x] Privacy & terms page built at `/privacy/`, linked in the footer, menu and form. The practice reads the "What this website collects" section and confirms it. Recheck after the Google tags go in.
+- [x] Preview wording removed from the footer and the contact form (they said "design preview" and "this form does not send anything yet").
 
 Domain on Render:
 - [ ] Client has a Render account with billing; developer invited; service created from the Blueprint; Admin data exported and imported.

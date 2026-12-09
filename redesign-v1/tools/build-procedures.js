@@ -43,7 +43,7 @@ const rebase = (h, up) => h
   .replace(/href="#visit"/g, 'href="' + up + 'your-visit/"')
   .replace(/href="#surgeon"/g, 'href="' + up + 'meet-dr-newman/"')
   .replace(/href="#results"/g, 'href="' + up + 'results/"')
-  .replace(/href="(your-visit|meet-dr-newman|results|insurance-financing|location|our-team|reviews|media|skin-care|special-offers)\//g, 'href="' + up + '$1/')
+  .replace(/href="(your-visit|meet-dr-newman|results|insurance-financing|location|our-team|reviews|media|skin-care|special-offers|privacy)\//g, 'href="' + up + '$1/')
   .replace(/href="#discover"/g, 'href="' + up + '#discover"')
   .replace(/(src|href)="assets\//g, '$1="' + up + 'assets/');
 const toBase = h => rebase(h, '../../');
@@ -333,7 +333,7 @@ ${['site', 'procedures', 'feed', 'images', 'procedure-content', 'library'].map(f
 
 
 /* ---------------- Generic page shell for the standalone pages (one level deep) ---------------- */
-function shell({ title, desc, dir, body, ageGate, extraScripts, ld }) {
+function shell({ title, desc, dir, body, ageGate, extraScripts, ld, img }) {
   const up = '../', rb = h => rebase(h, up), url = SITE_URL + dir + '/';
   return `<!doctype html>
 <html lang="en" class="pp">
@@ -346,8 +346,8 @@ function shell({ title, desc, dir, body, ageGate, extraScripts, ld }) {
 <meta name="theme-color" content="#0A2A2F">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Newman Plastic Surgery"><meta property="og:title" content="${esc(title)} · Newman Plastic Surgery"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE_URL}assets/share/${dir}.jpg?v=${VERSION}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE_URL}assets/share/${dir}.jpg?v=${VERSION}">
+<meta property="og:image" content="${SITE_URL}assets/share/${img || dir}.jpg?v=${VERSION}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE_URL}assets/share/${img || dir}.jpg?v=${VERSION}">
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="preload" href="../assets/fonts/DMSans-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/fonts.css?v=${VERSION}">
@@ -747,6 +747,91 @@ function buildLocation() {
     ld: { '@context': 'https://schema.org', '@type': 'MedicalBusiness', name: 'Newman Plastic Surgery', telephone: '+1-407-481-9505', url: SITE_URL, address: { '@type': 'PostalAddress', streetAddress: '444 North Mills Avenue', addressLocality: 'Orlando', addressRegion: 'FL', postalCode: '32803', addressCountry: 'US' } } });
 }
 
+/* ---------------- Privacy & terms ----------------
+   The "Terms of service" and the privacy principles are the practice's own existing wording (from the old site's
+   /terms-of-use-privacy-policy page). The "What this website collects" section describes what THIS site does. */
+function buildPrivacy() {
+  const li = t => `<li><span>${t}</span></li>`;
+  const body = `
+<section class="vhero wrap" aria-labelledby="pvT">
+  <p class="eyebrow">Legal</p>
+  <h1 id="pvT" class="display" style="margin-top:14px">Privacy <em>&amp; terms.</em></h1>
+  <p class="dblurb">How we handle your information on this website, and the terms for using it. Last updated December 2026.</p>
+  <div class="acts"><a class="btn btn--ink" href="tel:+14074819505"><svg><use href="#i-phone"/></svg>Call 407.481.9505</a><a class="btn btn--line" href="#terms">Jump to terms of service</a></div>
+</section>
+
+<section class="section on-sand" aria-labelledby="ppT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">Privacy policy</p>
+    <h2 id="ppT" class="h2" style="margin-top:14px">Your privacy <em>is important to us.</em></h2>
+    <p style="margin-top:14px">It is Newman Plastic Surgery’s policy to respect your privacy regarding any information we may collect while operating our website. We have developed this privacy policy so you can understand how we collect, use, communicate, disclose and otherwise make use of personal information.</p>
+    <ul class="dotsl" style="margin-top:18px">
+      ${li('We will collect personal information by lawful and fair means and, where appropriate, with the knowledge or consent of the individual concerned.')}
+      ${li('Before or at the time of collecting personal information, we will identify the purposes for which information is being collected.')}
+      ${li('We will collect and use personal information solely for fulfilling those purposes specified by us and for other ancillary purposes, unless we obtain the consent of the individual concerned or as required by law.')}
+      ${li('Personal data should be relevant to the purposes for which it is to be used, and, to the extent necessary for those purposes, should be accurate, complete, and up-to-date.')}
+      ${li('We will protect personal information by using reasonable security safeguards against loss or theft, as well as unauthorized access, disclosure, copying, use or modification.')}
+      ${li('We will make readily available to customers information about our policies and practices relating to the management of personal information.')}
+      ${li('We will only retain personal information for as long as necessary for the fulfillment of those purposes.')}
+    </ul>
+    <p style="margin-top:18px">We are committed to conducting our business in accordance with these principles in order to ensure that the confidentiality of personal information is protected and maintained. Newman Plastic Surgery may change this privacy policy from time to time.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="wcT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">In plain language</p>
+    <h2 id="wcT" class="h2" style="margin-top:14px">What this website <em>collects.</em></h2>
+    <ul class="dotsl" style="margin-top:18px">
+      ${li('<b>Consultation requests.</b> If you send the request form, we receive the details you enter: your name, email address, phone number (if you give one), the area you are interested in, anything you write in the goals box, and any procedures you saved to your list. We use them to reply to you. They go to the practice’s private inbox, and our office is notified by email.')}
+      ${li('<b>Please do not send private medical information</b> through this form or by email. These are not secure channels for health information. Call us at <a class="link" href="tel:+14074819505">407.481.9505</a> or tell us at your visit.')}
+      ${li('<b>Spam protection.</b> To block automated spam we check how the form is used (for example, how long it took and whether a person was typing), and we may use a human-check service such as Cloudflare Turnstile, which receives technical information such as your IP address.')}
+      ${li('<b>Saved on your own device.</b> Your saved list, recent searches and the age confirmation for photo galleries are kept in your browser, on your device. We do not receive them unless you send a request that includes your saved list. This site does not set cookies for visitors.')}
+      ${li('<b>Analytics and advertising.</b> We may use services such as Google Analytics and Google Ads to understand how people use this site and to measure our advertising. These services use cookies and similar technologies and may collect information such as the pages you visit, your device and your approximate location. You can block or delete cookies in your browser settings, or use Google’s opt-out tools.')}
+      ${li('<b>Server records.</b> Like most websites, our hosting provider records routine technical information (such as IP address and pages requested) for security and reliability.')}
+      ${li('<b>We do not sell your personal information.</b>')}
+      ${li('<b>Health information.</b> If you become a patient, our Notice of Privacy Practices explains how your health information is used and protected. Ask our office for a copy.')}
+      ${li('<b>Children.</b> This website is intended for adults. We do not knowingly collect information from children under 13.')}
+      ${li('<b>Your choices.</b> To ask what we have received from you, or to ask us to delete a consultation request, call or write to us below.')}
+    </ul>
+    <p style="margin-top:18px"><b>Contact us:</b> Newman Plastic Surgery, 444 North Mills Avenue, Orlando, Florida 32803 · <a class="link" href="tel:+14074819505">407.481.9505</a></p>
+  </div>
+</section>
+
+<section class="section on-sand" id="terms" aria-labelledby="tsT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">Terms of service</p>
+    <h2 id="tsT" class="h2" style="margin-top:14px">Using this <em>website.</em></h2>
+    <h3 style="margin-top:22px">1. Terms</h3>
+    <p style="margin-top:8px">By accessing the website at newmanplasticsurgery.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws. If you do not agree with any of these terms, you are prohibited from using or accessing this site. The materials contained in this website are protected by applicable copyright and trademark law.</p>
+    <h3 style="margin-top:22px">2. Use license</h3>
+    <p style="margin-top:8px">Permission is granted to temporarily download one copy of the materials (information or software) on Newman Plastic Surgery’s website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:</p>
+    <ul class="dotsl" style="margin-top:12px">
+      ${li('modify or copy the materials;')}
+      ${li('use the materials for any commercial purpose, or for any public display (commercial or non-commercial);')}
+      ${li('attempt to decompile or reverse engineer any software contained on Newman Plastic Surgery’s website;')}
+      ${li('remove any copyright or other proprietary notations from the materials; or')}
+      ${li('transfer the materials to another person or “mirror” the materials on any other server.')}
+    </ul>
+    <p style="margin-top:12px">This license shall automatically terminate if you violate any of these restrictions and may be terminated by Newman Plastic Surgery at any time. Upon terminating your viewing of these materials or upon the termination of this license, you must destroy any downloaded materials in your possession whether in electronic or printed format.</p>
+    <h3 style="margin-top:22px">3. Disclaimer</h3>
+    <p style="margin-top:8px">The materials on Newman Plastic Surgery’s website are provided on an ‘as is’ basis. Newman Plastic Surgery makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
+    <p style="margin-top:12px">Further, Newman Plastic Surgery does not warrant or make any representations concerning the accuracy, likely results, or reliability of the use of the materials on its website or otherwise relating to such materials or on any sites linked to this site.</p>
+    <h3 style="margin-top:22px">4. Limitations</h3>
+    <p style="margin-top:8px">In no event shall Newman Plastic Surgery or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on Newman Plastic Surgery’s website, even if Newman Plastic Surgery or a Newman Plastic Surgery authorized representative has been notified orally or in writing of the possibility of such damage. Because some jurisdictions do not allow limitations on implied warranties, or limitations of liability for consequential or incidental damages, these limitations may not apply to you.</p>
+    <h3 style="margin-top:22px">5. Accuracy of materials</h3>
+    <p style="margin-top:8px">The materials appearing on Newman Plastic Surgery’s website could include technical, typographical, or photographic errors. Newman Plastic Surgery does not warrant that any of the materials on its website are accurate, complete or current. Newman Plastic Surgery may make changes to the materials contained on its website at any time without notice. However Newman Plastic Surgery does not make any commitment to update the materials.</p>
+    <h3 style="margin-top:22px">6. Links</h3>
+    <p style="margin-top:8px">Newman Plastic Surgery has not reviewed all of the sites linked to its website and is not responsible for the contents of any such linked site. The inclusion of any link does not imply endorsement by Newman Plastic Surgery of the site. Use of any such linked website is at the user’s own risk.</p>
+    <h3 style="margin-top:22px">7. Modifications</h3>
+    <p style="margin-top:8px">Newman Plastic Surgery may revise these terms of service for its website at any time without notice. By using this website you are agreeing to be bound by the then current version of these terms of service.</p>
+    <h3 style="margin-top:22px">8. Governing law</h3>
+    <p style="margin-top:8px">These terms and conditions are governed by and construed in accordance with the laws of Florida and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location.</p>
+  </div>
+</section>`;
+  return shell({ title: 'Privacy & terms', desc: 'How Newman Plastic Surgery handles your information on this website, and the terms of service for using it.', dir: 'privacy', img: 'home', body });
+}
+
 let n = 0;
 P.forEach(p => {
   const dir = path.join(OUT, 'procedures', p.id);
@@ -756,6 +841,6 @@ P.forEach(p => {
 });
 fs.mkdirSync(path.join(OUT, 'your-visit'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'your-visit', 'index.html'), buildVisit());
-[['meet-dr-newman', buildMeet], ['our-team', buildTeam], ['reviews', buildReviews], ['media', buildMedia], ['skin-care', buildSkinCare], ['special-offers', buildOffers], ['results', buildResults], ['insurance-financing', buildInsurance], ['location', buildLocation]].forEach(([d, fn]) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.writeFileSync(path.join(OUT, d, 'index.html'), fn()); });
+[['meet-dr-newman', buildMeet], ['our-team', buildTeam], ['reviews', buildReviews], ['media', buildMedia], ['skin-care', buildSkinCare], ['special-offers', buildOffers], ['results', buildResults], ['insurance-financing', buildInsurance], ['location', buildLocation], ['privacy', buildPrivacy]].forEach(([d, fn]) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.writeFileSync(path.join(OUT, d, 'index.html'), fn()); });
 console.log('built', n, 'procedure pages + your-visit + meet-dr-newman + results');
 if (OUT !== ROOT) fs.writeFileSync(path.join(OUT, '_removed.json'), JSON.stringify(baseIds.filter(id => !byId[id])));

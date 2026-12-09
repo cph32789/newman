@@ -304,7 +304,7 @@ old_path,new_path,match,note
 "/spa-saltfacial-therapy-orlando","/procedures/saltfacial/","exact",""
 "/spa-treatments/spa-treatment-microneedle","/procedures/microneedling/","exact",""
 "/special-offers/show-us-how-you-sun-protect","/special-offers/","close","promotion page"
-"/terms-of-use-privacy-policy","/","gap","NO privacy / terms page on the new site yet. Needed before launch (also required for Google Ads)."
+"/terms-of-use-privacy-policy","/privacy/","exact","same terms of service and privacy policy, plus a plain-language section"
 "/testimonial","/reviews/","exact",""
 "/testimonial/always-a-pleasure-coming-for-my-appointments","/reviews/","exact",""
 "/testimonial/great-care","/reviews/","exact",""

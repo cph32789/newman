@@ -31,20 +31,46 @@ If the client insists on everything at GoDaddy, the fallback is a static copy of
 
 ---
 
-## Compressed schedule (launch before the holidays)
+## Compressed schedule (launch Friday 11 Dec)
 
-Today is Tue 8 Dec. The normal plan assumes 3 weeks; this one assumes about 9 days. Target launch **Thu 17 Dec**, early morning. Fallback **Tue 22 Dec**. Do not launch on 23 Dec or later.
+Written Wed 9 Dec. Target: **Fri 11 Dec, early morning (7 to 9 am)**, with you and the client in person. **Fallback: Tue 15 Dec** (go/no-go Mon 14 Dec). Do not slide to 22 Dec unless 15 Dec also fails.
 
-| Date | What |
-|---|---|
-| Tue 8 – Wed 9 Dec | Client creates the Render account and adds billing. GoDaddy discovery (Phase 1) in person. Old-site backup (Phase 2). Merge this work to `main`. |
-| Thu 10 – Fri 11 Dec | Dr. Newman's content review comes back. Privacy page written. Contact form keys and recipient set. Analytics and ads tracking installed (Phase 3). |
-| Mon 14 Dec | Full test pass on phone and laptop. Written sign-off. Add both domains in Render (Phase 4). Fresh old-site backup. |
-| Tue 15 Dec | Save `dns-before.txt`. Lower TTL to 600 s (Phase 5). |
-| **Thu 17 Dec** | **Launch (Phase 6).** |
-| Fri 18 – Mon 21 Dec | Watch Search Console, 404s, the form inbox, ad landing pages. |
+A Friday launch has no weekday buffer. The rollback is only a DNS change (about 10 minutes), but someone must be reachable all weekend and the contact form inbox must be watched.
 
-If sign-off or the Render account slips past Mon 14 Dec, move to Tue 22 Dec rather than rush.
+| When | What | Who |
+|---|---|---|
+| **Wed 9 Dec (today)** | Client creates the Render account, adds billing, invites you. | Client |
+| | In person at GoDaddy: Phase 1 discovery, save every DNS record as `dns-before.txt`, **lower TTL to 600 s** on `@` and `www`. Do this today so it has propagated by Friday. | You, client |
+| | Old-site backup, and ask whoever edits it to **stop editing** (it was edited on 8 Dec). | You |
+| | Merge this branch to `main` (Render deploys `main`). | You (needs your OK) |
+| | Send Dr. Newman the review guide at `/review/` and ask for written approval by Thursday noon. Confirm photo and video permissions. | You |
+| | Collect the Google Analytics, Ads and Meta IDs, the list of ad conversions, and the form recipient address. | You, client |
+| **Thu 10 Dec** | Deploy the Blueprint in the client's Render, import Admin data, set `SITE_URL`, `ADMIN_PASSWORD`, `NOTIFY_TO`, `RESEND_API_KEY`, `MAIL_FROM`, Turnstile keys. Keep `PREVIEW_PASSWORD` on. | Me, you |
+| | Add both domains in Render (do not touch DNS). Confirm always-on plan with the disk. Set up the uptime monitor. | You |
+| | Install the Analytics, Ads and Meta tags and rebuild the conversions. | Me |
+| | Real contact-form test: message arrives by email and in the Admin Inbox. Full test pass on phone and laptop. | You, client |
+| | Fresh old-site backup if anyone edited it. Written sign-off in hand. | You |
+| | **Go/no-go at 5 pm** against the list below. | You, client |
+| **Fri 11 Dec** | **Launch (Phase 6).** Client on a call or in the room. Then check everything in the verification list, and stay reachable until evening. | You, client |
+| Sat 12 – Sun 13 Dec | Check the form inbox, uptime alerts and Search Console. | You |
+| Mon 14 Dec | Review 404s, add missed redirects. If launch slipped, this is the go/no-go for Tue 15 Dec. | You |
+
+### Go / no-go list (Thursday 5 pm)
+All must be yes, or launch moves to Tue 15 Dec:
+- [ ] Client's Render service is up from `main`, always-on, disk attached, Admin data imported.
+- [ ] `https://<service>.onrender.com/robots.txt` says `Disallow: /` (the preview password is still on).
+- [ ] A real contact-form message arrived by email and in the Inbox.
+- [ ] Dr. Newman's approval in writing (email is fine).
+- [ ] `dns-before.txt` saved, TTL lowered, no AAAA or CAA surprises.
+- [ ] Old-site backup is fresh and stored off GoDaddy.
+- [ ] Analytics tag installed. (Ads and Meta tags, if ads are running. Otherwise pause the ads over the weekend.)
+- [ ] The client or you can sign in to the GoDaddy account on Friday morning.
+
+### What I already did (Wed 9 Dec)
+- Indexing switch, `robots.txt`, `sitemap.xml`, canonical host (`www` to apex).
+- Redirect map for all 337 old URLs, with `gclid` and `utm_*` kept.
+- **Privacy & terms page** (`/privacy/`): the practice's own terms and privacy policy word for word, plus a plain-language "what this website collects" section. The old `/terms-of-use-privacy-policy` redirects to it. Footer link added on every page.
+- **Removed preview wording** from every public page: the footer said "Independent design preview, not the live practice website", and the form said "this form does not send anything yet" and "Nothing has been sent or saved". The form already sends to the server.
 
 ## Phase 0. Decisions and access (T minus 3 weeks)
 
@@ -56,9 +82,9 @@ If sign-off or the Render account slips past Mon 14 Dec, move to Tue 22 Dec rath
 | 0.4 | List every person or agency with a login to the old site or GoDaddy (web designer, marketing agency, SEO). Tell them a change is coming. | Client |
 | 0.5 | ~~Decide the official address~~ Decided: `newmanplasticsurgery.com`. `www` redirects to it. | Done |
 | 0.6 | Client creates a Render account (render.com), adds a payment method, and invites the developer as a team member. In Render, connect the GitHub repo `cph32789/newman` (the developer authorizes the Render GitHub app for it). | Client, developer |
-| 0.7 | In the client's Render: New > Blueprint > pick the repo. It creates the `newman-preview` service and a 1 GB disk (Starter plan, about $7/month plus $0.25 per GB of disk; check current pricing). Set `PREVIEW_PASSWORD`, `ADMIN_PASSWORD`, `SITE_URL`. | Developer, with the client |
+| 0.7 | In the client's Render: New > Blueprint > pick the repo. It creates the `newman-preview` service and a 1 GB disk (Starter plan with a disk; the client pays Render directly, check Render's current price when choosing the plan). Set `PREVIEW_PASSWORD`, `ADMIN_PASSWORD`, `SITE_URL`. | Developer, with the client |
 | 0.8 | Move Admin data: in the developer's current preview, Admin > Export, then Import into the client's service. Check pages, photos and the inbox look the same. | Developer |
-| 0.9 | After launch, shut down the developer's own Render service so there is only one copy that takes form submissions. | Developer |
+| 0.9 | After launch, shut down the developer's own Render service so there is only one copy that takes form submissions. First change the GitHub Pages redirect in every page (it sends `*.github.io` visitors to `newman-preview.onrender.com`) to point at `https://newmanplasticsurgery.com`, or those visitors land on a dead page. | Developer |
 
 ## Phase 1. Discovery: confirm what GoDaddy actually has (T minus 3 weeks)
 
@@ -95,7 +121,7 @@ Red flags to resolve now, not on launch day:
 
 Content, photos, permissions, text and Admin items are in checklist section 4. Engineering work still to do:
 
-1. ~~**Redirect map.**~~ **Built.** All 337 known old addresses map to a new page (`docs/REDIRECT-MAP.csv`: 291 exact, 19 hub, 16 close, 10 gap), served as 301s with `gclid` and `utm_*` kept. Rules live in `redesign-v1/tools/build-redirects.js`. Still to do: review the 26 "close" and "gap" rows, and the old URLs that actually get traffic (see Ads and analytics below).
+1. ~~**Redirect map.**~~ **Built.** All 337 known old addresses map to a new page (`docs/REDIRECT-MAP.csv`: 292 exact, 19 hub, 16 close, 9 gap), served as 301s with `gclid` and `utm_*` kept. Rules live in `redesign-v1/tools/build-redirects.js`. Still to do: review the 25 "close" and "gap" rows, and the old URLs that actually get traffic (see Ads and analytics below).
 2. **Bake page edits into the HTML** at publish time so Google reads edited text without running scripts. *Not built yet.*
 3. ~~**Sitemap and robots.txt**~~ **Built.** Generated for the real domain. The site is indexable only when `SITE_URL` is set and `PREVIEW_PASSWORD` is empty, only on the official host, and never for `/admin`, `/api`, `/review`. Share cards still need regenerating after final text.
 4. **Contact form**: recipient chosen, Resend key, Turnstile keys, sender domain records (SPF, DKIM, DMARC) planned so they do not disturb the existing email records.
@@ -115,7 +141,7 @@ The goal is that ad campaigns and Analytics keep working, and old pages can be c
 3. **Ad landing pages.** Export every ad's final URL from Google Ads (and Meta). Run each through `docs/REDIRECT-MAP.csv`. Redirects keep clicks working and keep `gclid`, but update the final URLs to the new pages after launch so there is no extra hop. Do not rely on redirects long term.
 4. **Top pages first.** From Analytics, pull the 50 most visited old pages and check each one lands on the best new page. Fix any "close" or "gap" match that has real traffic by building the page or choosing a better target.
 5. **Comparison table.** Keep `REDIRECT-MAP.csv` with the client. In Analytics, add an annotation on launch day and compare old path against new path for the first 4 weeks.
-6. **Privacy policy page.** The old `/terms-of-use-privacy-policy` has no equivalent on the new site. Google Ads, the contact form and a medical practice all need one. Build it before launch.
+6. ~~**Privacy policy page.**~~ **Built** at `/privacy/`. The practice should read the "What this website collects" section and confirm it matches the tags actually installed (it says analytics and advertising services *may* be used, and that no cookies are set for visitors; Google tags will add cookies, so recheck after Phase 3).
 7. **Search Console.** Same domain, so no "change of address" is needed. Verify with the DNS TXT method so it survives.
 
 ## Phase 4. Connect the real domain to Render, without switching traffic (T minus 3 days)
@@ -208,7 +234,7 @@ Do these in order. Have the client on a call.
 ## What we still need to build before Phase 6
 Done: redirect map and server support, sitemap, robots.txt, indexing switch, canonical host (`www` to apex).
 1. Page edits baked into the published HTML.
-2. Privacy policy / terms page (the old one has no match).
+2. ~~Privacy policy / terms page~~ Done. Needs the practice's read-through.
 3. Analytics, Ads, Meta and call-tracking tags, and conversion events.
 4. Contact form configuration (recipient, keys, DNS for sender).
 5. Emailed 6-digit Admin sign-in code, and an automated backup of site data.

@@ -45,7 +45,7 @@ const EXACT = {
   '/special-offers': ['/special-offers/', 'exact'],
   '/special-offers/show-us-how-you-sun-protect': ['/special-offers/', 'close', 'promotion page'],
   '/nourish-your-skin': ['/skin-care/', 'close'],
-  '/terms-of-use-privacy-policy': ['/', 'gap', 'NO privacy / terms page on the new site yet. Needed before launch (also required for Google Ads).'],
+  '/terms-of-use-privacy-policy': ['/privacy/', 'exact', 'same terms of service and privacy policy, plus a plain-language section'],
   '/internal-temp': ['/', 'gap', 'internal/test page'],
   '/testimonial': ['/reviews/', 'exact'],
   '/hyaluronic-acid-fillers': [P('fillers'), 'exact'],
