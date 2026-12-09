@@ -97,6 +97,36 @@ Reliability:
 - [ ] Render plan confirmed to stay always-on (no sleeping). Disk attached. Backups: copy `state.json` and `/uploads` off Render weekly (Admin > Export). A test restore done once.
 - [ ] Uptime monitor set up (free tools such as UptimeRobot) that emails the team if the site is down.
 
+## Old-site audit: what the old site has that the new one needs (checked 9 Dec 2026)
+
+Checked all 383 pages of the mirror (`original/`) for legal notices, tracking, forms, documents and credentials.
+
+**Legal and HIPAA**
+- The old site has **no** HIPAA notice, Notice of Privacy Practices, accessibility statement or cookie banner. Its only legal text is the "Terms of Use & Privacy Policy" page, which is carried over unchanged onto `/privacy/`.
+- The old site has **no web forms at all** (only site search, and no PDFs or patient documents). Patients phoned or emailed. The new consultation form is *new* data collection (name, email, phone, goals, saved procedures), sent through Render, Resend (email) and optionally Cloudflare Turnstile.
+- [ ] Ask the practice: do they have a **Notice of Privacy Practices**? If yes, link it from `/privacy/` (the page already refers to it). If no, they need one for patients, regardless of the website.
+- [ ] Ask the practice's privacy officer or counsel whether the form needs a **business associate agreement** with any of Render, Resend or Cloudflare. Reduce the exposure meanwhile: keep the "no private medical information" warning, and set Admin > Settings so the notification email leaves out the goals text.
+- [ ] Optional after launch: an accessibility statement and an accessibility check.
+
+**Tracking and ad accounts** (from the old home page; tags loaded through Google Tag Manager are not visible from outside)
+- Google Tag Manager container **`GTM-NDDW9FB`** on every page. We cannot see its tags without access.
+- Meta (Facebook) pixel **`910337659369383`**, hard-coded on the page.
+- Two **Universal Analytics** IDs (`UA-21183065-2`, `UA-101627872-1`). Universal Analytics stopped collecting data in July 2023, so these do nothing. Check Google Analytics 4 is set up inside the GTM container.
+- Two **`google-site-verification`** meta tags. If either proves Search Console (or Google Business Profile) ownership, it must stay on the new site, or verification breaks at cutover. Prefer a DNS TXT record, or add both tags to the new pages.
+- Leftover share buttons (AddThis, ShareThis) and DoubleClick prefetch links. Not needed.
+- [ ] Get **view access to the GTM container** and export its tag list. Simplest continuity: install the same GTM container (`GTM-NDDW9FB`) on the new site, then rebuild form-submit and click-to-call triggers.
+- [ ] Confirm which Google account owns each verification tag.
+
+**Contact details and profiles**
+- The old contact page publishes **`info@`**, **`billing@`** and fax **407.481.9506**. The new site shows only the fax (on the Location page) and publishes no email addresses by design (spam). [ ] Decide: add a billing contact to Insurance & financing?
+- Old social links include **Twitter/X (`@npsorlando`)** and **LinkedIn (company page)**. The new site has Instagram, Facebook, YouTube and Pinterest only. [ ] Add them or drop them on purpose.
+
+**Credentials**
+- The old site says Dr. Newman is "**board certified by the American Board of Plastic Surgery**" and "all clinical staff are board-certified", and its home page was titled "Board-Certified Plastic Surgeon". The new site's visible text does **not** say this anywhere (only the page description does). [ ] Dr. Newman to confirm the exact wording, then add it to Meet Dr. Newman and the home page.
+
+**Already known (no old-site equivalent)**
+- Skin cancer reconstruction, facial implants, acne treatment and dermaplaning pages (see `docs/REDIRECT-MAP.csv`, "gap" rows).
+
 ## 5. Lower the risk window (2 days before)
 
 - [ ] In GoDaddy DNS, **write down or screenshot every existing record** (A, CNAME, MX, TXT, anything). *This list is the rollback.* Save it in the project folder as `dns-before.txt`. ______
