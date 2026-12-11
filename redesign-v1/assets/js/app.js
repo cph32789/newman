@@ -154,16 +154,32 @@
   });
 
   /* ---------- Explorer ---------- */
-  var CATS = ['Face', 'Breast', 'Body', 'Skin & aesthetics'], xCat = 'All';
+  /* Categories come from Admin (Procedures > Categories): add, rename, reorder, hide. key = what procedures store; label = what visitors see. */
+  var DEFAULT_CATS = [{ key: 'Face', name: 'Face', slug: 'face' }, { key: 'Breast', name: 'Breast', slug: 'breast' }, { key: 'Body', name: 'Body', slug: 'body' }, { key: 'Skin & aesthetics', name: 'Skin', slug: 'skin' }];
+  function catAll() { var c = null; try { c = JSON.parse(localStorage.getItem('nps.categories') || 'null'); } catch (e) {} return c && c.length ? c : DEFAULT_CATS; }
+  function catLabel(c) { return c.key === 'Skin & aesthetics' && c.name === 'Skin' ? 'Skin & aesthetics' : c.name; }
+  function catName(key) { var c = catAll().filter(function (x) { return x.key === key; })[0]; return c ? catLabel(c) : key; }
+  var xCat = 'All';
   function renderExplorer(cat) {
+    var CATS = catAll().filter(function (c) { return !c.hidden; }).map(function (c) { return c.key; });
     xCat = cat || 'All';
-    $('#xtabs').innerHTML = ['All'].concat(CATS).map(function (c) { return '<button class="chip" aria-pressed="' + (c === xCat) + '" data-xtab="' + esc(c) + '">' + (c === 'All' ? 'All procedures' : esc(c)) + '</button>'; }).join('');
+    $('#xtabs').innerHTML = ['All'].concat(CATS).map(function (c) { return '<button class="chip" aria-pressed="' + (c === xCat) + '" data-xtab="' + esc(c) + '">' + (c === 'All' ? 'All procedures' : esc(catName(c))) + '</button>'; }).join('');
     $('#xlist').innerHTML = CATS.filter(function (c) { return xCat === 'All' || c === xCat; }).map(function (c) {
       var items = P.filter(function (p) { return p.cat === c; }).sort(function (a, b) { return a.title.localeCompare(b.title); });
-      return '<div class="xgroup"><h3>' + esc(c) + '</h3>' + items.map(function (p) { return '<button class="xrow" data-detail="' + p.id + '"><span>' + esc(p.title) + '</span><small>' + (p.kind === 'surgical' ? 'Surgical' : 'Non-surgical') + '</small></button>'; }).join('') + '</div>';
+      return '<div class="xgroup"><h3>' + esc(catName(c)) + '</h3>' + items.map(function (p) { return '<button class="xrow" data-detail="' + p.id + '"><span>' + esc(p.title) + '</span><small>' + (p.kind === 'surgical' ? 'Surgical' : 'Non-surgical') + '</small></button>'; }).join('') + '</div>';
     }).join('');
   }
   function openExplorer(cat) { renderExplorer(cat); var d = openSheet('explore'); if (d) { var s = $('.scroll', d); if (s) s.scrollTop = 0; } }
+
+
+  /* Consultation "interest" menu and the home Results list follow the Admin's categories. */
+  (function () {
+    var vis = catAll().filter(function (c) { return !c.hidden; });
+    var sel = $('#in'); if (sel) { sel.innerHTML = '<option>Let’s explore my options</option>' + vis.map(function (c) { return '<option>' + esc(catLabel(c)) + '</option>'; }).join(''); }
+    var first = document.querySelector('#results .rrow'), list = first && first.parentNode;
+    if (list) { var KNOWN = {}; Array.prototype.forEach.call(list.querySelectorAll('.rrow'), function (a) { var m = (a.getAttribute('href') || '').match(/#(.+)$/); if (m) KNOWN[m[1]] = a; });
+      list.innerHTML = vis.map(function (c) { var a = KNOWN[c.slug]; if (a) return a.outerHTML; return '<a class="rrow" href="results/#' + esc(c.slug) + '"><span><span class="t">' + esc(c.name) + '</span></span><span class="ar"><svg><use href="#i-arrow"/></svg></span></a>'; }).join(''); }
+  })();
 
   /* ---------- Share ---------- */
   function shareUrl(hash) { return location.origin + location.pathname + (hash || ''); }
@@ -180,10 +196,10 @@
     var soc = NPS.social.filter(function (s) { return s.ref === id; });
     var rel = (p.related || []).map(function (r) { return byId[r]; }).filter(Boolean);
     var aka = (p.aka || []).filter(function (a) { return a.toLowerCase() !== p.title.toLowerCase() && a.length < 26; }).slice(0, 4);
-    $('#dcat').textContent = p.cat;
+    $('#dcat').textContent = catName(p.cat);
     $('#dbody').innerHTML =
       '<div class="dimg frame">' + NPS.imgTag('detail.' + id, { image: p.img, fx: 50, fy: 38 }, { eager: true }) + '</div>' +
-      '<div class="dmeta"><span>' + esc(p.cat) + '</span><span>' + (p.kind === 'surgical' ? 'Surgical' : 'Non-surgical') + '</span></div>' +
+      '<div class="dmeta"><span>' + esc(catName(p.cat)) + '</span><span>' + (p.kind === 'surgical' ? 'Surgical' : 'Non-surgical') + '</span></div>' +
       '<h2 class="dtitle">' + esc(p.title) + '</h2>' +
       '<p class="dblurb">' + esc(p.blurb) + '</p>' +
       '<p class="dtext">' + esc(p.detail) + '</p>' +
@@ -290,7 +306,7 @@
   function toConsult(id) {
     closeAll();
     var sel = $('#in');
-    if (id && byId[id]) { var cat = byId[id].cat; for (var i = 0; i < sel.options.length; i++) if (sel.options[i].text === cat) sel.selectedIndex = i; var g = $('#gl'); if (!g.value) g.value = 'I’m interested in: ' + byId[id].title + '.'; }
+    if (id && byId[id]) { var cat = catName(byId[id].cat); for (var i = 0; i < sel.options.length; i++) if (sel.options[i].text === cat) sel.selectedIndex = i; var g = $('#gl'); if (!g.value) g.value = 'I’m interested in: ' + byId[id].title + '.'; }
     else if (saved.length) { var g2 = $('#gl'); if (!g2.value) g2.value = 'I’m interested in: ' + saved.map(function (s) { return byId[s].title.replace(/\s*\(.*\)/, ''); }).join(', ') + '.'; }
     setTimeout(function () { $('#consult').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); setTimeout(function () { var f = $('#fn'); if (f) f.focus({ preventScroll: true }); }, 700); }, 80);
   }
