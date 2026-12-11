@@ -177,3 +177,12 @@ dialog.dlg2 h2{font:500 24px/1.2 var(--sans);margin:0 0 6px}
 .ed .addv .drop img{max-height:90px}
 .ed .vh{flex-wrap:wrap}
 .ed .vh input{flex:1 1 120px}
+
+/* gallery: tag a case to several procedures */
+.tagbox{margin:16px 0 4px;padding:14px;border:1px solid var(--line,#e3dccf);border-radius:14px;background:#fffdf8}
+.tagbox .lbl{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tchip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--teal-950,#0b2a2c);color:#fff;font:500 14px var(--sans)}
+.tchip button{border:0;background:rgba(255,255,255,.18);color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1}
+.tagadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tagadd select{flex:1 1 220px;min-height:40px}
+.tg-line{display:block;color:var(--clay,#8a4b2d);margin-top:2px}
