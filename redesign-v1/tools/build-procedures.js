@@ -23,6 +23,9 @@ const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 /* When the preview server rebuilds after "Publish", it passes the published Admin edits (the same
    localStorage keys the browser uses). assets/js/overrides.js applies them exactly as the browser does. */
 const STATE = process.env.NPS_STATE ? JSON.parse(fs.readFileSync(process.env.NPS_STATE, 'utf8')) : {};
+/* Category display names come from Admin (Procedures > Categories); procedures store the category key. */
+const CAT_LIST = (() => { try { const c = JSON.parse(STATE['nps.categories'] || 'null'); return Array.isArray(c) && c.length ? c : []; } catch (e) { return []; } })();
+const catName = key => { const c = CAT_LIST.find(x => x.key === key); return c ? (c.key === 'Skin & aesthetics' && c.name === 'Skin' ? 'Skin & aesthetics' : c.name) : key; };
 ctx.localStorage = { getItem: k => (k in STATE ? STATE[k] : null), setItem() {}, removeItem() {} };
 ['data/site.js', 'data/procedures.js', 'data/images.js', 'data/library.js', 'data/feed.js', 'data/procedure-content.js', 'data/team.js', 'data/reviews.js', 'data/media.js', 'data/products.js', 'data/offers.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx));
 const baseIds = ctx.NPS.procedures.map(p => p.id);
@@ -78,7 +81,7 @@ function build(p) {
   /* Only what is UNIQUE to this procedure is shown. Shared answers live once on /your-visit/. */
   const overview = O.overview || [p.detail];
   const aka = (p.aka || []).filter(a => a.toLowerCase() !== p.title.toLowerCase() && a.length < 26).slice(0, 3);
-  const glance = O.glance || [['Type', kind === 'surgical' ? 'Surgical' : 'Non-surgical'], ['Area', p.cat]].concat(aka.length ? [['Also called', aka.join(', ')]] : []);
+  const glance = O.glance || [['Type', kind === 'surgical' ? 'Surgical' : 'Non-surgical'], ['Area', catName(p.cat)]].concat(aka.length ? [['Also called', aka.join(', ')]] : []);
   const good = O.good || null, timeline = O.timeline || null, faq = O.faq || null;
   const own = (NPS.library.cases || []).filter(c => c.visible !== false && c.primary === p.id);
   const seeAlso = (NPS.library.cases || []).filter(c => c.visible !== false && c.primary !== p.id && c.procedures.indexOf(p.id) > -1 && c.primary && byId[c.primary]);
@@ -96,7 +99,7 @@ function build(p) {
     { '@type': 'MedicalWebPage', name: p.title + ' | Newman Plastic Surgery', url, description: desc, about: { '@type': 'MedicalProcedure', name }, isPartOf: { '@type': 'WebSite', name: 'Newman Plastic Surgery', url: SITE_URL } },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Procedures', item: SITE_URL + '#explore' },
-      { '@type': 'ListItem', position: 2, name: p.cat, item: SITE_URL + '#explore/' + encodeURIComponent(p.cat) },
+      { '@type': 'ListItem', position: 2, name: catName(p.cat), item: SITE_URL + '#explore/' + encodeURIComponent(p.cat) },
       { '@type': 'ListItem', position: 3, name: name, item: url } ] } ] };
 
   return `<!doctype html>
@@ -130,11 +133,11 @@ ${toBase(header)}
 <!-- 1. HERO -->
 <div class="wrap crumbs" aria-label="Breadcrumb">
   <a class="back" href="${catHash}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>${esc(p.cat)}</a>
-  <span class="full"><a href="../../#explore">Procedures</a><span class="sep">/</span><a href="${catHash}">${esc(p.cat)}</a><span class="sep">/</span><span aria-current="page">${esc(name)}</span></span>
+  <span class="full"><a href="../../#explore">Procedures</a><span class="sep">/</span><a href="${catHash}">${esc(catName(p.cat))}</a><span class="sep">/</span><span aria-current="page">${esc(name)}</span></span>
 </div>
 <section class="phero wrap" aria-labelledby="h1">
   <div class="ptext">
-    <p class="eyebrow">${esc(p.cat)} · ${kind === 'surgical' ? 'Surgical' : 'Non-surgical'}</p>
+    <p class="eyebrow">${esc(catName(p.cat))} · ${kind === 'surgical' ? 'Surgical' : 'Non-surgical'}</p>
     <h1 id="h1" class="display" style="margin-top:14px">${titleHtml(p.title)}</h1>
     <p class="dblurb">${esc(p.blurb)}</p>
     <div class="acts">
@@ -229,10 +232,10 @@ ${faq ? `<!-- 5. QUESTIONS (specific to this procedure) -->
 <section class="section on-sand" id="related" aria-labelledby="rlT">
   <div class="wrap">
     <div class="head"><p class="eyebrow">You may also like</p><h2 id="rlT" class="h2">Related <em>procedures.</em></h2></div>
-    <div class="rel-grid">${related.map(r => `<a class="rcard" href="../${r.id}/"><span class="rimg frame">${img('procCard.' + r.id, r.img, 50, 40)}</span><span class="rbody"><span class="eyebrow">${esc(r.cat)}</span><b>${esc(short(r.title))}</b><span class="muted">${esc(r.blurb)}</span></span></a>`).join('')}</div>
+    <div class="rel-grid">${related.map(r => `<a class="rcard" href="../${r.id}/"><span class="rimg frame">${img('procCard.' + r.id, r.img, 50, 40)}</span><span class="rbody"><span class="eyebrow">${esc(catName(r.cat))}</span><b>${esc(short(r.title))}</b><span class="muted">${esc(r.blurb)}</span></span></a>`).join('')}</div>
     <div class="pager" style="margin-top:34px">
-      <a href="../${prev.id}/"><small>Previous in ${esc(p.cat)}</small><b>${esc(short(prev.title))}</b></a>
-      <a href="../${next.id}/" class="next"><small>Next in ${esc(p.cat)}</small><b>${esc(short(next.title))}</b></a>
+      <a href="../${prev.id}/"><small>Previous in ${esc(catName(p.cat))}</small><b>${esc(short(prev.title))}</b></a>
+      <a href="../${next.id}/" class="next"><small>Next in ${esc(catName(p.cat))}</small><b>${esc(short(next.title))}</b></a>
     </div>
     <p class="note" style="margin-top:26px">Sample content for the design review. Procedure details are general and need Dr. Newman’s review before launch.</p>
   </div>
