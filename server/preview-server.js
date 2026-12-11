@@ -96,7 +96,7 @@ const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress 
 /* ------------------------------------------------------------------ helpers */
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 function send(res, code, body, headers) {
-  const h = Object.assign({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' }, headers);
+  const h = Object.assign({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }, headers);
   if (!res.indexable) h['X-Robots-Tag'] = 'noindex, nofollow';      // default is NOT indexable; the request handler opts a response in
   res.writeHead(code, h);
   res.end(body);

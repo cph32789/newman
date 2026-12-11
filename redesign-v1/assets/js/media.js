@@ -16,8 +16,8 @@
     var v = e.target.closest('.vplay');
     if (v) {
       var kind = v.getAttribute('data-kind'), ref = v.getAttribute('data-ref'), t = v.getAttribute('data-title'), h;
-      if (kind === 'youtube') h = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ref) + '?autoplay=1&rel=0" title="' + esc(t) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-      else if (kind === 'vimeo') h = '<iframe src="https://player.vimeo.com/video/' + encodeURIComponent(ref) + '?autoplay=1" title="' + esc(t) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+      if (kind === 'youtube') h = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ref) + '?autoplay=1&rel=0" title="' + esc(t) + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+      else if (kind === 'vimeo') h = '<iframe src="https://player.vimeo.com/video/' + encodeURIComponent(ref) + '?autoplay=1" title="' + esc(t) + '" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
       else h = '<video src="' + esc(ref) + '" controls autoplay playsinline></video>';
       v.outerHTML = '<div class="vlive">' + h + '</div>';
     }
