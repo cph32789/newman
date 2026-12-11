@@ -18,7 +18,7 @@ NPS.site = {
     instagram: { label: 'Instagram', handle: '@newmanplasticsurgery', url: 'https://www.instagram.com/newmanplasticsurgery/' },
     facebook:  { label: 'Facebook',  handle: 'NewmanPlasticSurgery',  url: 'https://www.facebook.com/NewmanPlasticSurgery/' },
     youtube:   { label: 'YouTube',   handle: 'Newman Plastic Surgery', url: 'http://www.youtube.com/channel/UCwtsEnjalS_yFDs0IAo2SNw' },
-    pinterest: { label: 'Pinterest', handle: 'dnewman0566',           url: 'https://www.pinterest.com/dnewman0566/' },
+    tiktok:    { label: 'TikTok',    handle: '@newmanplasticsurgery', url: 'https://www.tiktok.com/@newmanplasticsurgery' },
     twitter:   { label: 'Twitter',   handle: '@npsorlando',           url: 'https://twitter.com/npsorlando' },
     linkedin:  { label: 'LinkedIn',  handle: 'Newman Plastic Surgery', url: 'https://www.linkedin.com/company/newman-plastic-surgery/' }
   }

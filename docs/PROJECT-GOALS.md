@@ -71,7 +71,7 @@ directions, **style and look-and-feel win** (goal 9).
   Share buttons on every card use the phone's native share sheet.
 - **Linked content:** each social post is attached to a procedure, so the post
   and the page point to each other.
-- Next: connect real feeds (Instagram, Facebook, YouTube, Pinterest) and let
+- Next: connect real feeds (Instagram, Facebook, YouTube, TikTok) and let
   Admin choose which procedure a post belongs to.
 
 ## Discover feed (goal 8) — recommendation

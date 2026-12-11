@@ -60,7 +60,7 @@
     if (fsv) { NPS.feed = mergeList(NPS.feed, fsv.cards); NPS.social = mergeList(NPS.social, fsv.social); }
     (NPS.procedures || []).forEach(function (p) { procOk[p.id] = 1; }); (NPS.topics || []).forEach(function (t) { topicOk[t.id] = 1; });
     function pic(o, key) { if (o.image) { NPS.images[key] = { src: o.image, w: o.w || 800, h: o.h || 800, alt: '' }; o.img = key; } }
-    NPS.social = NPS.social.filter(function (x) { pic(x, 'soc-' + x.id); return procOk[x.ref] && (!x.img || NPS.images[x.img]); });
+    NPS.social = NPS.social.filter(function (x) { pic(x, 'soc-' + x.id); return procOk[x.ref] && (!x.img || NPS.images[x.img]) && (!NPS.site || !NPS.site.social || NPS.site.social[x.platform]); });
     NPS.feed = NPS.feed.filter(function (c) {
       c.tags = Array.isArray(c.tags) ? c.tags : []; pic(c, 'feed-' + c.id);
       if (c.type === 'procedure') return procOk[c.ref];
