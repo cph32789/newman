@@ -29,9 +29,9 @@
 
 <dialog class="crop" id="dCrop" aria-labelledby="dCropT">
   <h2 id="dCropT">Crop &amp; adjust photo</h2>
-  <p class="pv" style="margin:0 0 12px">Click or drag on the photo to choose the part to keep in view. Use <b>Zoom</b> to crop in closer. The picture is shown exactly as visitors will see it, and your original photo is never cut.</p>
+  <p class="pv" style="margin:0 0 12px">Drag the photo to move it where you want it. Use <b>Zoom</b> to crop in closer. The picture is shown exactly as visitors will see it, and your original photo is never cut.</p>
   <div class="cbox">
-    <div class="frame cf" id="cFrame" aria-label="Photo preview. Click or drag to choose the focus point."><img class="fit" id="cImg" alt=""></div>
+    <div class="frame cf" id="cFrame" aria-label="Photo preview. Drag the photo to reposition it."><img class="fit" id="cImg" alt=""></div>
     <div class="cctl">
       <label>Zoom<input type="range" id="cZoom" min="1" max="3" step="0.05"><output id="cZo"></output></label>
       <label class="cchk"><input type="checkbox" id="cFit"> Show the whole photo (no cropping)</label>
@@ -165,11 +165,13 @@
   function cShow(){ var s={fx:cr.fx,fy:cr.fy,zoom:cr.zoom,fit:cr.fit?'contain':'cover'}; $('#cImg').setAttribute('style',NPS.fitStyle(s)); $('#cImg').src=cr.src; $('#cZoom').value=cr.zoom; $('#cZo').textContent=(+cr.zoom).toFixed(2)+'×'; $('#cFit').checked=!!cr.fit; $('#cZoom').disabled=!!cr.fit; }
   function cOpen(c,vi,ba){ var ph=c.views[vi][ba], im=NPS.images[ph.image]; if(!im) return; cr={id:c.id,vi:vi,ba:ba,src:im.src,fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',rot:null,orig:{fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',src:im.src}}; $('#cMsg').textContent=''; cShow(); cdlg.showModal(); }
   main.addEventListener('click',function(e){ var b=e.target.closest('[data-crop]'); if(!b) return; var li=b.closest('.cs'), c=caseOf(li); if(!c) return; cOpen(c,+b.closest('.vw').getAttribute('data-vi'),b.getAttribute('data-crop')); });
-  function cPoint(e){ var r=$('#cFrame').getBoundingClientRect(); cr.fx=Math.round(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))); cr.fy=Math.round(Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))); cShow(); }
-  var cDrag=false;
-  $('#cFrame').addEventListener('pointerdown',function(e){ if(!cr||cr.fit) return; cDrag=true; this.setPointerCapture&&this.setPointerCapture(e.pointerId); cPoint(e); e.preventDefault(); });
-  $('#cFrame').addEventListener('pointermove',function(e){ if(cDrag) cPoint(e); });
-  $('#cFrame').addEventListener('pointerup',function(){ cDrag=false; }); $('#cFrame').addEventListener('pointercancel',function(){ cDrag=false; });
+  /* Drag moves the photo WITH the pointer (drag right = photo moves right). The focus point works the other way round, so convert the pixel move into a focus change. */
+  var cDrag=null;
+  function cK(){ var fr=$('#cFrame').getBoundingClientRect(), im=$('#cImg'), nw=im.naturalWidth||fr.width, nh=im.naturalHeight||fr.height, z=+cr.zoom||1, sc=Math.max(fr.width/nw,fr.height/nh), ox=nw*sc-fr.width, oy=nh*sc-fr.height; return {x:(z*ox+(z-1)*fr.width)/100, y:(z*oy+(z-1)*fr.height)/100}; }
+  function clamp(v){ return Math.round(Math.max(0,Math.min(100,v))*10)/10; }
+  $('#cFrame').addEventListener('pointerdown',function(e){ if(!cr||cr.fit) return; cDrag={x:e.clientX,y:e.clientY,fx:cr.fx,fy:cr.fy,k:cK()}; this.setPointerCapture&&this.setPointerCapture(e.pointerId); e.preventDefault(); });
+  $('#cFrame').addEventListener('pointermove',function(e){ if(!cDrag) return; var k=cDrag.k; if(k.x>0.5) cr.fx=clamp(cDrag.fx-(e.clientX-cDrag.x)/k.x); if(k.y>0.5) cr.fy=clamp(cDrag.fy-(e.clientY-cDrag.y)/k.y); cShow(); });
+  $('#cFrame').addEventListener('pointerup',function(){ cDrag=null; }); $('#cFrame').addEventListener('pointercancel',function(){ cDrag=null; });
   $('#cZoom').addEventListener('input',function(){ cr.zoom=+this.value; cShow(); });
   $('#cFit').addEventListener('change',function(){ cr.fit=this.checked; cShow(); });
   $('#cReset').addEventListener('click',function(){ cr.fx=50; cr.fy=40; cr.zoom=1; cr.fit=false; cShow(); });
