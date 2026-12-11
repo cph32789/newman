@@ -24,6 +24,10 @@
   <label class="field-a">Also copy<input type="email" id="sendCc" placeholder="optional"></label>
   <label class="field-a" style="grid-column:1/-1">Include in the email<select id="incl"><option>Name, contact details and chosen procedures only</option><option>Everything, including their goals text</option></select></label></div>
   <p class="pv">Tip: keep private medical details out of email. The Inbox here holds the full request.</p></div>
+<div class="panel" style="margin-top:16px"><h2>Email delivery</h2><p class="intro" style="margin:0">Checks that new requests can be emailed. Click <b>Save</b> first if you just changed the address above.</p>
+  <p id="mailStat" class="pv" style="margin-top:12px">Checking…</p>
+  <div class="pbtn"><button class="btn btn--line btn--sm" id="mailTest" type="button">Send a test email</button></div>
+  <p id="mailRes" class="pv" role="status" style="margin-top:10px"></p></div>
 <div class="panel" style="margin-top:16px"><h2>Team</h2><p class="intro" style="margin:0">Who can sign in to this Admin.</p>
   <table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Sign-in</th></tr></thead><tbody id="users"></tbody></table>
   <div class="pbtn"><input type="email" id="inv" placeholder="Invite by email" style="min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:400 17px var(--sans);min-width:260px"><select id="invRole" style="min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:400 16px var(--sans)"><option>Editor</option><option>Admin</option></select><button class="btn btn--ink btn--sm" id="invGo" type="button">Send invite</button></div>
@@ -42,7 +46,9 @@
    <tr><td><b>Server-side checks</b><br><span class="muted">Repeat of every check on the server, plus delivery limits.</span></td><td><span class="pill">NEEDS SETUP</span></td></tr>
   </tbody></table></div>
 <div class="panel" style="margin-top:16px"><h2>Activity log</h2><p class="intro" style="margin:0">Who changed what, and when.</p><div id="act"></div></div>
-<div class="panel" style="margin-top:16px"><h2>Backup</h2><p class="intro" style="margin:0">Download everything saved in this preview as one file.</p><div class="pbtn"><button class="btn btn--line btn--sm" id="dl" type="button">Download backup</button></div></div>
+<div class="panel" style="margin-top:16px"><h2>Backup and restore</h2><p class="intro" style="margin:0">Download everything on the site (all edits, requests and uploaded photos) as one file. Keep a copy somewhere safe, such as Google Drive. Do this every week.</p><div class="pbtn"><button class="btn btn--line btn--sm" id="dl" type="button">Download backup</button></div>
+  <p class="intro" style="margin:18px 0 0"><b>Restore</b> a backup file onto this site. This replaces everything currently saved here.</p>
+  <div class="pbtn"><input type="file" id="rf" accept="application/json,.json"><button class="btn btn--line btn--sm" id="rs" type="button">Restore from file</button></div><p id="rsRes" class="pv" role="status" style="margin-top:10px"></p></div>
 <div class="bar"><div class="wrap"><button class="btn btn--ink btn--sm" id="save" type="button">Save settings</button><span class="st" id="st" role="status"></span></div></div>
 
 </main>
@@ -63,7 +69,22 @@
   var sv=A.ls.get('nps.sendTo',{}); $('#sendTo').value=sv.to||''; $('#sendCc').value=sv.cc||''; if(sv.incl) $('#incl').value=sv.incl;
   $('#save').addEventListener('click',function(){ var o={}; document.querySelectorAll('[data-k]').forEach(function(i){o[i.getAttribute('data-k')]=i.value.trim();}); A.ls.set('nps.siteEdits',o); A.ls.set('nps.sendTo',{to:$('#sendTo').value.trim(),cc:$('#sendCc').value.trim(),incl:$('#incl').value}); A.log('Saved settings'); A.refresh(); $('#st').textContent='Saved.'; });
   var act=A.ls.get('nps.activity',[]); $('#act').innerHTML=act.length?'<table class="tbl"><tbody>'+act.slice(0,15).map(function(a){return '<tr><td style="width:150px;color:var(--muted)">'+A.ago(a.t)+'</td><td style="width:120px">'+esc(a.who)+'</td><td>'+esc(a.what)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="pv">Nothing yet.</p>';
-  $('#dl').addEventListener('click',function(){ var all={}; Object.keys(localStorage).filter(function(k){return k.indexOf('nps.')===0;}).forEach(function(k){ try{all[k]=JSON.parse(localStorage.getItem(k));}catch(e){all[k]=localStorage.getItem(k);} }); var b=new Blob([JSON.stringify(all,null,2)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='newman-admin-backup.json'; a.click(); });
+  $('#dl').addEventListener('click',function(){ window.location.href='/api/export'; });
+  $('#rs').addEventListener('click',function(){ var f=$('#rf').files[0], out=$('#rsRes'); if(!f){ out.textContent='Choose a backup file first.'; return; }
+    if(!confirm('This replaces everything saved on this site with the contents of the file. Continue?')) return;
+    out.textContent='Restoring… this can take a minute.'; f.text().then(function(t){ return fetch('/api/import',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:t}); })
+      .then(function(r){ return r.json().catch(function(){return {ok:false,error:'The server did not accept the file.'};}); })
+      .then(function(j){ out.textContent=j.ok?('Restored. '+j.uploads+' photo(s) restored'+(j.rebuilt?'; pages rebuilt.':'. Pages could not be rebuilt: '+(j.rebuildError||'')+' Open Publish and try again.')+' Reload this page.'):('Could not restore: '+(j.error||'unknown error')); })
+      .catch(function(){ out.textContent='Could not restore: the connection failed.'; }); });
+  function mailStat(){ fetch('/api/admin/mail-status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+      var m=[]; m.push(j.keySet?'Email service key: set.':'<b>Email service key is NOT set</b>, so requests are saved here but not emailed.');
+      m.push(j.to?('Sending to <b>'+esc(j.to)+'</b>'+(j.cc?' and '+esc(j.cc):'')+'.'):'<b>No address set</b> for new requests.');
+      m.push(j.testSender?'<b>Using the test sender</b> (it only delivers to the email-service account owner). Set the real sender address before launch.':'Sending from '+esc(j.from)+'.');
+      $('#mailStat').innerHTML=m.join(' '); }).catch(function(){ $('#mailStat').textContent='Could not check the email settings.'; }); }
+  mailStat();
+  $('#mailTest').addEventListener('click',function(){ var out=$('#mailRes'); out.textContent='Sending…';
+    fetch('/api/admin/test-email',{method:'POST',credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+      out.innerHTML=j.ok?('Sent to <b>'+esc(j.to)+'</b>. Check that inbox (and the spam folder).'):('<b>Not sent.</b> '+esc(j.error||'Unknown error')+(j.status?' (code '+j.status+')':'')); }).catch(function(){ out.textContent='Could not reach the server.'; }); });
 })();
 
 </script>

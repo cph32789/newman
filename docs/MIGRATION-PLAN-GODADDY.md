@@ -31,6 +31,13 @@ If the client insists on everything at GoDaddy, the fallback is a static copy of
 
 ---
 
+## Open launch blockers (11 Dec)
+
+1. **Render is not set up for the client yet.** Follow `docs/RENDER-SETUP-CLIENT.md`: client account and billing, developer invited, service deployed from `main`, content restored, custom domains added (DNS untouched).
+2. **Resend is not set up yet.** Follow `docs/RESEND-SETUP.md`. Use the fast path if the domain is not verified in time.
+3. **Merge this branch to `main`** (Render deploys `main`; it has two commits this branch lacks).
+4. Everything in the go/no-go list below.
+
 ## Compressed schedule (launch Friday 11 Dec)
 
 Written Wed 9 Dec. Target: **Fri 11 Dec, early morning (7 to 9 am)**, with you and the client in person. **Fallback: Tue 15 Dec** (go/no-go Mon 14 Dec). Do not slide to 22 Dec unless 15 Dec also fails.
@@ -59,7 +66,8 @@ A Friday launch has no weekday buffer. The rollback is only a DNS change (about 
 All must be yes, or launch moves to Tue 15 Dec:
 - [ ] Client's Render service is up from `main`, always-on, disk attached, Admin data imported.
 - [ ] `https://<service>.onrender.com/robots.txt` says `Disallow: /` (the preview password is still on).
-- [ ] A real contact-form message arrived by email and in the Inbox.
+- [ ] Resend is set up (`docs/RESEND-SETUP.md`): Admin > Settings > Email delivery shows the key, recipient and sender, a test email arrived, and a real form message arrived by email and in the Inbox.
+- [ ] Render is set up for the client (`docs/RENDER-SETUP-CLIENT.md`).
 - [ ] Dr. Newman's approval in writing (email is fine).
 - [ ] `dns-before.txt` saved, TTL lowered, no AAAA or CAA surprises.
 - [ ] Old-site backup is fresh and stored off GoDaddy.
@@ -83,7 +91,7 @@ All must be yes, or launch moves to Tue 15 Dec:
 | 0.5 | ~~Decide the official address~~ Decided: `newmanplasticsurgery.com`. `www` redirects to it. | Done |
 | 0.6 | Client creates a Render account (render.com), adds a payment method, and invites the developer as a team member. In Render, connect the GitHub repo `cph32789/newman` (the developer authorizes the Render GitHub app for it). | Client, developer |
 | 0.7 | In the client's Render: New > Blueprint > pick the repo. It creates the `newman-preview` service and a 1 GB disk (Starter plan with a disk; the client pays Render directly, check Render's current price when choosing the plan). Set `PREVIEW_PASSWORD`, `ADMIN_PASSWORD`, `SITE_URL`. | Developer, with the client |
-| 0.8 | Move Admin data: in the developer's current preview, Admin > Export, then Import into the client's service. Check pages, photos and the inbox look the same. | Developer |
+| 0.8 | Move Admin data: in the developer's current preview, Admin > Settings > Download backup (now includes photos), then Restore from file in the client's service. Check pages, photos and the inbox look the same. | Developer |
 | 0.9 | After launch, shut down the developer's own Render service so there is only one copy that takes form submissions. First change the GitHub Pages redirect in every page (it sends `*.github.io` visitors to `newman-preview.onrender.com`) to point at `https://newmanplasticsurgery.com`, or those visitors land on a dead page. | Developer |
 
 ## Phase 1. Discovery: confirm what GoDaddy actually has (T minus 3 weeks)

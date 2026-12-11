@@ -29,7 +29,13 @@ services:
         sync: false
       - key: ADMIN_PASSWORD       # optional: a separate password for /admin (defaults to the preview password)
         sync: false
-      - key: NOTIFY_TO            # optional: email address that receives new requests
+      - key: NOTIFY_TO            # email address that receives new requests (can also be set in Admin > Settings). See docs/RESEND-SETUP.md
         sync: false
-      - key: RESEND_API_KEY       # optional: lets the server email new requests (free at resend.com)
+      - key: RESEND_API_KEY       # lets the server email new requests (resend.com)
+        sync: false
+      - key: MAIL_FROM            # sender, on a domain verified in Resend, e.g. Newman Plastic Surgery <requests@newmanplasticsurgery.com>
+        sync: false
+      - key: TURNSTILE_SITE_KEY   # optional: Cloudflare Turnstile spam check (public key)
+        sync: false
+      - key: TURNSTILE_SECRET     # optional: Cloudflare Turnstile secret
         sync: false

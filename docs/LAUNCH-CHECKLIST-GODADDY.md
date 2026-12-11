@@ -6,6 +6,12 @@ Status: DRAFT for review. Tick each box as you go and write the date and initial
 
 **Built since the first draft:** the redirect map (`docs/REDIRECT-MAP.csv`), 301 redirects that keep `gclid` and `utm_*`, `robots.txt`, `sitemap.xml`, the indexing switch, and `www` to apex.
 
+## 0a. Open launch blockers (11 Dec)
+
+- [ ] **Set up Render for the client** (`docs/RENDER-SETUP-CLIENT.md`).
+- [ ] **Set up Resend** (`docs/RESEND-SETUP.md`), at least the fast path.
+- [ ] Merge the launch branch to `main`.
+
 ## 0. What we know about the current site
 
 Checked from outside on 3 Dec 2026:
@@ -94,7 +100,7 @@ Domain on Render:
 - [ ] `render.yaml` and the redirect work merged to `main` (Render deploys `main`).
 
 Reliability:
-- [ ] Render plan confirmed to stay always-on (no sleeping). Disk attached. Backups: copy `state.json` and `/uploads` off Render weekly (Admin > Export). A test restore done once.
+- [ ] Render plan confirmed to stay always-on (no sleeping). Disk attached. Backups: Admin > Settings > Download backup weekly (it includes uploaded photos), saved to Google Drive. Restore tested 11 Dec (Admin > Settings > Restore from file).
 - [ ] Uptime monitor set up (free tools such as UptimeRobot) that emails the team if the site is down.
 
 ## Old-site audit: what the old site has that the new one needs (checked 9 Dec 2026)

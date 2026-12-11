@@ -21,7 +21,8 @@
  *   SITE_URL           the real public address, e.g. https://newmanplasticsurgery.com
  *                      The site is "live" (indexable by Google) ONLY when SITE_URL is set AND PREVIEW_PASSWORD is empty.
  *                      Otherwise every response says noindex, so a mistake can never publish the preview.
- *   RESEND_API_KEY, MAIL_FROM, NOTIFY_TO   optional: email new requests
+ *   RESEND_API_KEY, MAIL_FROM, NOTIFY_TO   email new requests (see docs/RESEND-SETUP.md). MAIL_FROM must be an address on a
+ *                      domain verified in Resend, e.g. "Newman Plastic Surgery <requests@newmanplasticsurgery.com>"
  *   TURNSTILE_SITE_KEY, TURNSTILE_SECRET   optional: human check on the form
  *   PORT               set by Render
  */
@@ -226,13 +227,38 @@ async function handleContact(req, res) {
   if (m.status === 'new') notify(m);
   json(res, 200, { ok: true });          // bots get the same answer as people
 }
+const MAIL_FROM = () => process.env.MAIL_FROM || 'Newman Preview <onboarding@resend.dev>';   // resend.dev only delivers to the Resend account owner: a test sender
+const mailTarget = () => { let st = {}; try { st = JSON.parse(state.shared['nps.sendTo'] || '{}'); } catch (e) {} return { to: st.to || process.env.NOTIFY_TO || '', cc: st.cc || '', incl: st.incl || '' }; };
+async function sendMail({ to, cc, subject, text }) {          // one try plus one retry on network errors and 5xx; never throws
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { ok: false, error: 'RESEND_API_KEY is not set' };
+  if (!to) return { ok: false, error: 'No recipient: set one in Admin > Settings, or NOTIFY_TO' };
+  let last = { ok: false, error: 'not sent' };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: MAIL_FROM(), to: [to].concat(cc ? [cc] : []), subject, text }), signal: AbortSignal.timeout(15000) });
+      let b = {}; try { b = await r.json(); } catch (e) {}
+      if (r.ok) return { ok: true, status: r.status, id: b.id };
+      last = { ok: false, status: r.status, error: String((b && (b.message || b.error)) || 'HTTP ' + r.status).slice(0, 300) };
+      if (r.status < 500) break;                               // 4xx (bad key, unverified domain): retrying will not help
+    } catch (e) { last = { ok: false, error: String(e.message || e).slice(0, 300) }; }
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  return last;
+}
+function markMail(id, mail, err) {                             // remember on the Inbox entry whether its email went out
+  let box = []; try { box = JSON.parse(state.shared['nps.inbox'] || '[]'); } catch (e) {}
+  const m = box.find(x => x.id === id); if (!m) return;
+  m.mail = mail; if (err) m.mailError = err; else delete m.mailError;
+  state.shared['nps.inbox'] = JSON.stringify(box); save();
+}
 async function notify(m) {
-  let st = {}; try { st = JSON.parse(state.shared['nps.sendTo'] || '{}'); } catch (e) {}
-  const to = st.to || process.env.NOTIFY_TO, key = process.env.RESEND_API_KEY; if (!to || !key) return;
-  const full = /Everything/.test(st.incl || '');
+  const t = mailTarget(), full = /Everything/.test(t.incl);
+  if (!process.env.RESEND_API_KEY || !t.to) { markMail(m.id, 'not configured'); console.warn('Request ' + m.id + ' saved but NOT emailed: ' + (!process.env.RESEND_API_KEY ? 'RESEND_API_KEY is not set' : 'no recipient set')); return; }
   const L = ['New consultation request', '', 'Name: ' + m.name, 'Email: ' + m.email, m.phone ? 'Phone: ' + m.phone : null, m.interest ? 'Interested in: ' + m.interest : null, m.list.length ? 'Saved list: ' + m.list.join(', ') : null, full && m.goals ? 'Goals: ' + m.goals : null, '', 'Open the Admin Inbox to see the full request.'];
-  const text = L.filter(x => x !== null).join('\n');
-  try { await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.MAIL_FROM || 'Newman Preview <onboarding@resend.dev>', to: [to].concat(st.cc ? [st.cc] : []), subject: 'New consultation request from ' + m.name, text }) }); } catch (e) { console.error('mail failed', e.message); }
+  const r = await sendMail({ to: t.to, cc: t.cc, subject: 'New consultation request from ' + m.name, text: L.filter(x => x !== null).join('\n') });
+  if (r.ok) markMail(m.id, 'sent'); else { markMail(m.id, 'failed', r.error); console.error('EMAIL FAILED for request ' + m.id + ' (' + (r.status || 'no response') + '): ' + r.error); }
 }
 
 /* ------------------------------------------------------------------ static files */
@@ -355,7 +381,32 @@ const server = http.createServer(async (req, res) => {
         return json(res, r.ok ? 200 : 500, r);
       }
       if (p === '/api/discard' && req.method === 'POST') { state.draft = Object.assign({}, state.published); save(); return json(res, 200, { ok: true }); }
-      if (p === '/api/export') return send(res, 200, JSON.stringify(state, null, 2), { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="newman-preview-backup.json"' });
+      if (p === '/api/export') {                              // everything: saved state plus the uploaded photos (as base64), one file
+        const uploads = {}; try { fs.readdirSync(UPLOADS).forEach(n => { if (/^[a-f0-9]{20}\.(jpg|png|webp)$/.test(n)) uploads[n] = fs.readFileSync(path.join(UPLOADS, n)).toString('base64'); }); } catch (e) {}
+        return send(res, 200, JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state, uploads }), { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="newman-site-backup-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
+      }
+      if (p === '/api/import' && req.method === 'POST') {     // restore a backup made by /api/export (or an older state-only file), then rebuild the published pages
+        let b; try { b = JSON.parse(await body(req, 200 * 1024 * 1024)); } catch (e) { return json(res, 400, { ok: false, error: 'That file is not a valid backup.' }); }
+        const st = b && b.version === 2 ? b.state : b, ups = (b && b.version === 2 && b.uploads) || {};
+        if (!st || typeof st !== 'object' || typeof st.draft !== 'object' || typeof st.published !== 'object') return json(res, 400, { ok: false, error: 'That file does not look like a site backup.' });
+        let n = 0;
+        for (const [name, data] of Object.entries(ups)) {
+          if (!/^[a-f0-9]{20}\.(jpg|png|webp)$/.test(name) || typeof data !== 'string') continue;
+          const buf = Buffer.from(data, 'base64');
+          const okType = buf.slice(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) || buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) || (buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP');
+          if (okType) { fs.writeFileSync(path.join(UPLOADS, name), buf); n++; }
+        }
+        state = Object.assign({ draft: {}, published: {}, shared: { 'nps.inbox': '[]' } }, { draft: st.draft, published: st.published, shared: st.shared && typeof st.shared === 'object' ? st.shared : { 'nps.inbox': '[]' } });
+        fs.writeFileSync(STATE_FILE, JSON.stringify(state));
+        const host = req.headers['x-forwarded-host'] || req.headers.host, r = await rebuild((isSecure(req) ? 'https://' : 'http://') + host);
+        return json(res, 200, { ok: true, uploads: n, rebuilt: !!r.ok, rebuildError: r.ok ? undefined : r.error });
+      }
+      if (p === '/api/admin/mail-status') { const t = mailTarget(); return json(res, 200, { ok: true, keySet: !!process.env.RESEND_API_KEY, from: MAIL_FROM(), testSender: /@resend\.dev\b/.test(MAIL_FROM()), to: t.to, cc: t.cc }); }
+      if (p === '/api/admin/test-email' && req.method === 'POST') {
+        if (limited('mt:' + ipOf(req), 6, 600e3)) return json(res, 429, { ok: false, error: 'Too many tests. Wait a few minutes.' });
+        const t = mailTarget(), r = await sendMail({ to: t.to, subject: 'Test email from the Newman Plastic Surgery website', text: 'This is a test. If you can read this, new consultation requests will reach this address.' });
+        return json(res, r.ok ? 200 : 502, Object.assign({ to: t.to, from: MAIL_FROM() }, r));
+      }
       return json(res, 404, { ok: false });
     }
 
@@ -388,4 +439,4 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, e.code === 413 ? 413 : 500, e.code === 413 ? 'Too large' : 'Server error', { 'Content-Type': 'text/plain' }); else res.end();
   }
 });
-server.listen(PORT, () => console.log(`Newman preview on :${PORT}  gate=${PASS ? 'on' : 'OFF'}  data=${DATA}`));
+server.listen(PORT, () => console.log(`Newman preview on :${PORT}  gate=${PASS ? 'on' : 'OFF'}  live=${LIVE}  email=${process.env.RESEND_API_KEY ? (/@resend\.dev\b/.test(MAIL_FROM()) ? 'TEST SENDER (resend.dev)' : 'on') : 'OFF'}  data=${DATA}`));
