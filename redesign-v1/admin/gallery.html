@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="stylesheet" href="../assets/css/fonts.css?v=20261127j">
 <link rel="stylesheet" href="../assets/css/styles.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/admin.css?v=20261211a">
+<link rel="stylesheet" href="../assets/css/admin.css?v=20261211b">
 </head>
 <body class="adm">
 <header id="ah"></header>
@@ -101,7 +101,7 @@
   }
   function tagBox(c){
     var tags=L.tags(c);
-    return '<div class="tagbox"><span class="lbl">Shows in these procedures</span><div class="tags">'+tags.map(function(t){ return '<span class="tchip">'+esc(gname(t))+(tags.length>1?'<button type="button" data-trm="'+esc(t)+'" aria-label="Remove from '+esc(gname(t))+'">×</button>':'')+'</span>'; }).join('')+'</div>'+
+    return '<div class="tagbox"><span class="lbl">Shows in these procedures</span><div class="tags">'+tags.map(function(t){ return '<span class="tchip">'+esc(gname(t))+(tags.length>1?'<button type="button" data-trm="'+esc(t)+'" title="Remove this tag" aria-label="Remove tag: '+esc(gname(t))+'">×</button>':'')+'</span>'; }).join('')+'</div>'+(tags.length>1?'<p class="pv" style="margin:0 0 8px">Tagged by mistake? Press the × next to a procedure to remove that tag.</p>':'<p class="pv" style="margin:0 0 8px">A case needs at least one procedure. To change its only procedure, choose another below and press “Move here instead”.</p>')+
       '<div class="tagadd"><select data-tsel aria-label="Choose a procedure"><option value="">Choose a procedure…</option>'+tagOptions(c)+'</select><button class="ib" data-tadd type="button">Also show here</button><button class="ib" data-tmove type="button">Move here instead</button></div>'+
       '<p class="pv" style="margin:6px 0 0">“Also show here” adds the case to that procedure as well, so someone who had two procedures appears in both and each page links to the other. “Move here instead” takes it out of “'+esc(gname(cur))+'”.</p></div>';
   }
@@ -177,7 +177,9 @@
   main.addEventListener('click',function(e){
     var li=e.target.closest('.cs'); if(!li) return; var c0=caseOf(li); if(!c0) return;
     var rm=e.target.closest('[data-trm]');
-    if(rm){ var t=rm.getAttribute('data-trm'), tg=L.tags(c0).filter(function(x){return x!==t;}); if(!tg.length) return; setTags(c0,tg,c0.primary===t?tg[0]:c0.primary); if(t===cur) openId=null; render(); return; }
+    if(rm){ var t=rm.getAttribute('data-trm'), tg=L.tags(c0).filter(function(x){return x!==t;}); if(!tg.length) return;
+      if(!confirm('Remove the “'+gname(t)+'” tag from this case?\n\nThe case stays in '+tg.map(gname).join(', ')+(t===cur?' and disappears from this list.':'.'))) return;
+      setTags(c0,tg,c0.primary===t?tg[0]:c0.primary); if(t===cur) openId=null; window.ADMIN&&ADMIN.toast&&ADMIN.toast('Removed from '+gname(t)+'. Remember to save.'); render(); return; }
     var add=e.target.closest('[data-tadd]'), mvb=e.target.closest('[data-tmove]');
     if(add||mvb){ var sel=li.querySelector('[data-tsel]'), tid=sel&&sel.value; if(!tid){ if(sel) sel.focus(); return; }
       ensureGallery(tid); var tags=L.tags(c0);
