@@ -186,3 +186,18 @@ dialog.dlg2 h2{font:500 24px/1.2 var(--sans);margin:0 0 6px}
 .tchip button{border:0;background:rgba(255,255,255,.18);color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1}
 .tagadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tagadd select{flex:1 1 220px;min-height:40px}
 .tg-line{display:block;color:var(--clay,#8a4b2d);margin-top:2px}
+
+/* gallery case editor: keep every field inside its column (no overlap on narrow windows) */
+.ed .big{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.ed .big{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1280px){.ed .big{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.ed .vws{max-width:520px}
+.ed .big>*,.ed .fg,.ed .fg label,.ed .tagbox,.ed .row2,.ed .addv,.ed .addv .up,.ed .addv .up .drop,.ed .vh{min-width:0}
+.ed .fg input[type=text],.ed .fg select{width:100%;min-width:0;box-sizing:border-box}
+.ed .up input[type=file]{max-width:100%;min-width:0}
+.ed .addv .up .drop{overflow:hidden}
+.ed .chk{margin-top:14px}
+.tagbox{box-sizing:border-box;max-width:100%;margin:18px 0 6px}
+.tagbox .lbl{display:block}
+.tagbox .pv{font-size:13px;line-height:1.5}
+.tagadd select{min-width:0;max-width:100%}
