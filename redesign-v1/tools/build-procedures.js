@@ -83,9 +83,9 @@ function build(p) {
   const aka = (p.aka || []).filter(a => a.toLowerCase() !== p.title.toLowerCase() && a.length < 26).slice(0, 3);
   const glance = O.glance || [['Type', kind === 'surgical' ? 'Surgical' : 'Non-surgical'], ['Area', catName(p.cat)]].concat(aka.length ? [['Also called', aka.join(', ')]] : []);
   const good = O.good || null, timeline = O.timeline || null, faq = O.faq || null;
-  const own = (NPS.library.cases || []).filter(c => c.visible !== false && c.primary === p.id);
-  const seeAlso = (NPS.library.cases || []).filter(c => c.visible !== false && c.primary !== p.id && c.procedures.indexOf(p.id) > -1 && c.primary && byId[c.primary]);
-  const seeAlsoP = seeAlso.length ? byId[seeAlso[0].primary] : null;
+  /* a case tagged to several procedures shows on each one's page */
+  const own = (NPS.library.cases || []).filter(c => c.visible !== false && !c.deleted && NPS.library.tags(c).indexOf(p.id) > -1);
+  const seeAlso = [], seeAlsoP = null;
   const tabs = [['overview', 'Overview']].concat(timeline ? [['recovery', 'Recovery']] : [], own.length ? [['results', 'Results']] : [], faq ? [['faq', 'Questions']] : []);
   const sameCat = P.filter(x => x.cat === p.cat), i = sameCat.findIndex(x => x.id === p.id);
   const prev = sameCat[(i - 1 + sameCat.length) % sameCat.length], next = sameCat[(i + 1) % sameCat.length];

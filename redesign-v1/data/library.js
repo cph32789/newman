@@ -681,7 +681,7 @@ window.NPS = window.NPS || {};
         procedure: p ? p.id : null, custom: !!cu, ageGate: o.ageGate != null ? !!o.ageGate : L.ageGate.procedures.indexOf(id) > -1, hidden: !!o.hidden, deleted: !!o.deleted };
       ids.push(id);
     }
-    cases.forEach(function (c) { add(c.primary); });
+    cases.forEach(function (c) { L.tags(c).forEach(add); });
     st.custom.forEach(function (x) { add(x.id); });
     Object.keys(st.galleries).forEach(function (id) { if (st.galleries[id].created) add(id); });
     return { ids: ids, map: map };
@@ -706,12 +706,22 @@ window.NPS = window.NPS || {};
   L.state.added.forEach(function (c) { c.views.forEach(function (v) { ['before', 'after'].forEach(function (k) { var p = v[k]; if (p.src) NPS.images[p.image] = { src: p.src, w: p.w, h: p.h, alt: p.alt || '' }; }); }); });
   L.galleries = function () {
     var d = L.defs(L.state, L.cases);
-    return d.ids.map(function (id) { var g = d.map[id]; g.count = L.cases.filter(function (c) { return c.primary === id && c.visible !== false; }).length; return g; });
+    return d.ids.map(function (id) { var g = d.map[id]; g.count = L.cases.filter(function (c) { return L.tags(c).indexOf(id) > -1 && c.visible !== false && !c.deleted; }).length; return g; });
   };
   L.gallery = function (id) { return L.defs(L.state, L.cases).map[id]; };
   L.isGated = function (c) { return L.gated(c, L.defs(L.state, L.cases)); };
+  /* A case can be tagged to several procedures (c.procedures). It shows in every one of them, and
+     c.primary is simply the first/"home" one. Each gallery can also order it differently (c.gorder). */
+  L.tags = function (c) { var out = []; [c.primary].concat(c.procedures || []).forEach(function (id) { if (id && out.indexOf(id) < 0) out.push(id); }); return out; };
+  L.orderIn = function (c, id) { var o = c.gorder && c.gorder[id]; return o != null ? o : (c.order || 0); };
+  /* the tags of a case whose gallery is currently showing on the site */
+  L.liveTags = function (c, d) { d = d || L.defs(L.state, L.cases); return L.tags(c).filter(function (id) { var g = d.map[id]; return !(g && (g.hidden || g.deleted)); }); };
   L.publicCases = function () {
     var d = L.defs(L.state, L.cases);
-    return L.cases.filter(function (c) { var g = d.map[c.primary]; return c.visible !== false && !c.deleted && !(g && (g.hidden || g.deleted)); }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    return L.cases.filter(function (c) { return c.visible !== false && !c.deleted && L.liveTags(c, d).length; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+  };
+  /* the public cases of one procedure/gallery, in that gallery's order */
+  L.casesFor = function (id) {
+    return L.publicCases().filter(function (c) { return L.liveTags(c).indexOf(id) > -1; }).sort(function (a, b) { return L.orderIn(a, id) - L.orderIn(b, id); });
   };
 })();
