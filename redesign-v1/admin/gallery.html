@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="stylesheet" href="../assets/css/fonts.css?v=20261127j">
 <link rel="stylesheet" href="../assets/css/styles.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/admin.css?v=20261211b">
+<link rel="stylesheet" href="../assets/css/admin.css?v=20261212a">
 </head>
 <body class="adm">
 <header id="ah"></header>
@@ -26,6 +26,21 @@
   <div class="tip">Changes you save are drafts. They go live on the <a class="link" href="../results/">Results gallery</a> when you press <b>Publish</b>, the gold button at the top of the page. Case details were copied from the current website; please check each one and mark it <b>Checked</b>.</div>
   <div class="bar"><div class="wrap"><button class="btn btn--ink btn--sm" id="save" type="button">Save changes</button><button class="btn btn--line btn--sm" id="discard" type="button">Discard</button><span class="st" id="st" role="status"></span></div></div>
 </main>
+
+<dialog class="crop" id="dCrop" aria-labelledby="dCropT">
+  <h2 id="dCropT">Crop &amp; adjust photo</h2>
+  <p class="pv" style="margin:0 0 12px">Click or drag on the photo to choose the part to keep in view. Use <b>Zoom</b> to crop in closer. The picture is shown exactly as visitors will see it, and your original photo is never cut.</p>
+  <div class="cbox">
+    <div class="frame cf" id="cFrame" aria-label="Photo preview. Click or drag to choose the focus point."><img class="fit" id="cImg" alt=""></div>
+    <div class="cctl">
+      <label>Zoom<input type="range" id="cZoom" min="1" max="3" step="0.05"><output id="cZo"></output></label>
+      <label class="cchk"><input type="checkbox" id="cFit"> Show the whole photo (no cropping)</label>
+      <div class="rotbtns"><button class="ib" type="button" data-rot="-1">⟲ Rotate left</button><button class="ib" type="button" data-rot="1">⟳ Rotate right</button></div>
+      <button class="ib" type="button" id="cReset">Reset</button>
+    </div>
+  </div>
+  <div class="pbtn"><button class="btn btn--ink btn--sm" id="cOk" type="button">Done</button><button class="btn btn--line btn--sm" id="cNo" type="button">Cancel</button><span class="pv" id="cMsg" style="margin:0"></span></div>
+</dialog>
 
 <dialog class="dlg" id="dAdd" aria-labelledby="dAddT">
   <h2 id="dAddT">Add a gallery</h2>
@@ -67,7 +82,7 @@
     $('#gsel').innerHTML=live.concat(dead).map(function(i){var g=DEFS.map[i]; return '<option value="'+esc(i)+'"'+(i===cur?' selected':'')+'>'+esc(g.name)+(g.ageGate?' (18+)':'')+(g.deleted?' (deleted)':'')+'</option>';}).join('');
   }
   function line(c){ var b=[]; if(c.age) b.push(c.age+' years old'); if(c.height) b.push(c.height); if(c.weight) b.push(c.weight); if(c.postop) b.push(c.postop); return b.join(' · ')||'No details'; }
-  function thumb(c){var v=c.views[0], a=NPS.images[v.before.image], b=NPS.images[v.after.image]; return '<span class="th"><span><img src="'+a.src+'" alt=""></span><span><img src="'+b.src+'" alt=""></span></span>';}
+  function thumb(c){var v=c.views[0], a=NPS.images[v.before.image], b=NPS.images[v.after.image]; return '<span class="th"><span><img class="fit" src="'+a.src+'" alt="" style="'+NPS.fitStyle(v.before)+'"></span><span><img class="fit" src="'+b.src+'" alt="" style="'+NPS.fitStyle(v.after)+'"></span></span>';}
   function render(){
     recompute(); if(!DEFS.map[cur]) cur=DEFS.ids[0]; sidebar();
     var g=DEFS.map[cur]; if(!g){ main.innerHTML='<div class="panel"><h2>No galleries yet</h2><p class="intro">Use “Add gallery” to start.</p></div>'; return; }
@@ -110,7 +125,7 @@
     var lab={title:'Title',addOn:'Also done with (add-on)',patient:'Patient name',age:'Age',height:'Height',weight:'Weight',postop:'Time since surgery',implant:'Implant information'};
     var shows=c.show||{};
     return '<div class="ed"><div class="big"><div class="vws">'+c.views.map(function(v,vi){var a=NPS.images[v.before.image],b=NPS.images[v.after.image]; return '<div class="vw" data-vi="'+vi+'"><div class="pics">'+
-        [['before',a,'Before'],['after',b,'After']].map(function(x){return '<div class="ph"><img src="'+x[1].src+'" alt="'+x[2]+'"><label class="ib rp">Choose another<input type="file" accept="image/*" data-rep="'+x[0]+'" hidden></label></div>';}).join('')+
+        [['before',a,'Before'],['after',b,'After']].map(function(x){return '<div class="ph"><div class="frame pf"><img class="fit" src="'+x[1].src+'" alt="'+x[2]+'" style="'+NPS.fitStyle(v[x[0]])+'"></div><div class="pbtns"><button class="ib" type="button" data-crop="'+x[0]+'">Crop &amp; adjust</button><label class="ib rp">Choose another<input type="file" accept="image/*" data-rep="'+x[0]+'" hidden></label></div></div>';}).join('')+
         '</div><div class="vh"><input type="text" data-vl value="'+esc(v.label)+'" aria-label="View name"><button type="button" class="ib danger" data-rmv'+(c.views.length<2?' title="This is the only photo set, so removing it deletes the case"':'')+'>Remove this view</button></div></div>';}).join('')+
         '<div class="vw addv"><b>Add another view</b><div class="up"><label class="drop">Before<input type="file" accept="image/*" data-nv="b"><img alt="" hidden></label><label class="drop">After<input type="file" accept="image/*" data-nv="a"><img alt="" hidden></label></div><div class="vh"><input type="text" data-nvl placeholder="View name, e.g. Side"><button type="button" class="ib" data-addv>Add view</button></div><small class="pv" data-vmsg></small></div></div>'+
       '<div><div class="fg">'+L.fields.map(function(k){ return '<label class="'+(k==='implant'||k==='addOn'?'w':'')+'">'+lab[k]+'<input type="text" data-f="'+k+'" value="'+esc(c[k]==null?'':c[k])+'"></label>';}).join('')+'</div>'+
@@ -145,6 +160,34 @@
   main.addEventListener('input',function(e){
     var t=e.target; if(!t.matches||!t.matches('[data-vl]')) return; var li=t.closest('.cs'), c=caseOf(li), vi=+t.closest('.vw').getAttribute('data-vi'), vs=viewsCopy(c); vs[vi].label=t.value; cset(c,'views',vs);
   });
+  /* ---------- crop & adjust a photo (focus point, zoom, whole-photo, rotate); the original is never cut ---------- */
+  var cdlg=$('#dCrop'), cr=null;
+  function cShow(){ var s={fx:cr.fx,fy:cr.fy,zoom:cr.zoom,fit:cr.fit?'contain':'cover'}; $('#cImg').setAttribute('style',NPS.fitStyle(s)); $('#cImg').src=cr.src; $('#cZoom').value=cr.zoom; $('#cZo').textContent=(+cr.zoom).toFixed(2)+'×'; $('#cFit').checked=!!cr.fit; $('#cZoom').disabled=!!cr.fit; }
+  function cOpen(c,vi,ba){ var ph=c.views[vi][ba], im=NPS.images[ph.image]; if(!im) return; cr={id:c.id,vi:vi,ba:ba,src:im.src,fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',rot:null,orig:{fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',src:im.src}}; $('#cMsg').textContent=''; cShow(); cdlg.showModal(); }
+  main.addEventListener('click',function(e){ var b=e.target.closest('[data-crop]'); if(!b) return; var li=b.closest('.cs'), c=caseOf(li); if(!c) return; cOpen(c,+b.closest('.vw').getAttribute('data-vi'),b.getAttribute('data-crop')); });
+  function cPoint(e){ var r=$('#cFrame').getBoundingClientRect(); cr.fx=Math.round(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))); cr.fy=Math.round(Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))); cShow(); }
+  var cDrag=false;
+  $('#cFrame').addEventListener('pointerdown',function(e){ if(!cr||cr.fit) return; cDrag=true; this.setPointerCapture&&this.setPointerCapture(e.pointerId); cPoint(e); e.preventDefault(); });
+  $('#cFrame').addEventListener('pointermove',function(e){ if(cDrag) cPoint(e); });
+  $('#cFrame').addEventListener('pointerup',function(){ cDrag=false; }); $('#cFrame').addEventListener('pointercancel',function(){ cDrag=false; });
+  $('#cZoom').addEventListener('input',function(){ cr.zoom=+this.value; cShow(); });
+  $('#cFit').addEventListener('change',function(){ cr.fit=this.checked; cShow(); });
+  $('#cReset').addEventListener('click',function(){ cr.fx=50; cr.fy=40; cr.zoom=1; cr.fit=false; cShow(); });
+  $('#cNo').addEventListener('click',function(){ cdlg.close(); cr=null; });
+  function canvasUpload(cv,cb){ cv.toBlob(function(bl){
+    if(window.NPSSYNC&&bl) fetch('/api/upload',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:bl}).then(function(r){return r.json();}).then(function(j){ if(!j.ok) throw new Error(j.error||'Upload failed'); cb({src:j.url,w:cv.width,h:cv.height}); }).catch(function(){ cb(null,'Could not save the rotated photo. Please try again.'); });
+    else cb({src:cv.toDataURL('image/jpeg',.88),w:cv.width,h:cv.height}); },'image/jpeg',.88); }
+  cdlg.addEventListener('click',function(e){ var rb=e.target.closest('[data-rot]'); if(!rb||!cr) return; var dir=+rb.getAttribute('data-rot'), m=$('#cMsg'); m.textContent='Rotating…';
+    var im=new Image(); im.onload=function(){ var w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas'); cv.width=h; cv.height=w; var x=cv.getContext('2d'); x.translate(h/2,w/2); x.rotate(dir*Math.PI/2); x.drawImage(im,-w/2,-h/2);
+      canvasUpload(cv,function(r,err){ if(err||!r){ m.textContent=err||'Try again'; return; } cr.rot=r; cr.src=r.src; cr.fx=50; cr.fy=40; cr.zoom=1; cr.fit=false; m.textContent=''; cShow(); }); };
+    im.onerror=function(){ m.textContent='Could not read that photo.'; }; im.src=cr.src; });
+  $('#cOk').addEventListener('click',function(){ if(!cr) return; var c=CASES.filter(function(x){return x.id===cr.id;})[0]; if(!c){ cdlg.close(); return; }
+    var vs=viewsCopy(c), v=vs[cr.vi], old=v[cr.ba], ph;
+    if(cr.rot){ ph=newPh(cr.rot,old,v.label,cr.ba); } else ph=old;
+    ph.fx=cr.fx; ph.fy=cr.fy; ph.zoom=cr.zoom; if(cr.fit) ph.fit='contain'; else delete ph.fit;
+    v[cr.ba]=ph; cset(c,'views',vs); cdlg.close(); cr=null; render(); window.ADMIN&&ADMIN.toast&&ADMIN.toast('Photo updated. Remember to save.'); });
+  cdlg.addEventListener('click',function(e){ if(e.target===cdlg){ cdlg.close(); cr=null; } });
+
   /* ---------- gallery-level actions ---------- */
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-g]'); if(b){ cur=b.getAttribute('data-g'); openId=null; showDel=false; history.replaceState(null,'','#'+cur); render(); return; }
