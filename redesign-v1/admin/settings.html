@@ -76,7 +76,7 @@
     if(!confirm('This replaces everything saved on this site with the contents of the file. Continue?')) return;
     out.textContent='Restoring… this can take a minute.'; f.text().then(function(t){ return fetch('/api/import',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:t}); })
       .then(function(r){ return r.json().catch(function(){return {ok:false,error:'The server did not accept the file.'};}); })
-      .then(function(j){ out.textContent=j.ok?('Restored. '+j.uploads+' photo(s) restored'+(j.rebuilt?'; pages rebuilt.':'. Pages could not be rebuilt: '+(j.rebuildError||'')+' Open Publish and try again.')+' Reload this page.'):('Could not restore: '+(j.error||'unknown error')); })
+      .then(function(j){ out.textContent=j.ok?('Restored. '+j.uploads+' photo(s) restored'+(j.rebuilt?'; pages rebuilt.':'. Pages could not be rebuilt: '+(j.rebuildError||'')+' Open Publish and try again.')+' Reloading…'):('Could not restore: '+(j.error||'unknown error')); if(j.ok) setTimeout(function(){ location.reload(); },1500); })
       .catch(function(){ out.textContent='Could not restore: the connection failed.'; }); });
   function mailStat(){ fetch('/api/admin/mail-status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
       var m=[]; m.push(j.keySet?'Email service key: set.':'<b>Email service key is NOT set</b>, so requests are saved here but not emailed.');
