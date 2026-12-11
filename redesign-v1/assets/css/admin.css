@@ -222,3 +222,9 @@ dialog.crop h2{font:500 24px/1.2 var(--sans);margin:0 0 6px}
 .cctl .cchk{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font:500 15px var(--sans);color:var(--ink)}
 .cctl .cchk input{width:20px;height:20px;accent-color:var(--clay)}
 .rotbtns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Pages & images: crop a picture */
+.cwrap{position:relative;display:inline-block;max-width:100%;line-height:0;touch-action:none;user-select:none;overflow:hidden;border-radius:10px;background:var(--sand-2,#eadfce)}
+.cwrap img{display:block;max-width:100%;max-height:58vh;width:auto;height:auto}
+.cbx{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(10,30,34,.55);cursor:move;box-sizing:border-box}
+.cbx .chd{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;background:#fff;border-radius:6px 0 6px 0;cursor:nwse-resize}

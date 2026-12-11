@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="stylesheet" href="../assets/css/fonts.css?v=20261127j">
 <link rel="stylesheet" href="../assets/css/styles.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/admin.css?v=20261212a">
+<link rel="stylesheet" href="../assets/css/admin.css?v=20261212b">
 </head>
 <body class="adm">
 <header id="ah"></header>
@@ -57,6 +57,14 @@
 <div class="tip">Changes you save are drafts. They go live when you press <b>Publish</b>, the gold button at the top of the page (it stays in view as you scroll).</div>
 
 </main>
+
+<dialog class="crop" id="dCrop" aria-labelledby="dCropT">
+  <h2 id="dCropT">Crop this picture</h2>
+  <p class="pv" style="margin:0 0 12px">Drag the box to move it, and drag its corner to make it bigger or smaller. Choose a shape below, or “Free” for any shape. Only the part inside the box is kept.</p>
+  <div class="seg" id="cAsp" role="group" aria-label="Shape of the crop" style="margin-bottom:12px"></div>
+  <div class="cwrap" id="cWrap"><img id="cSrc" alt=""><div class="cbx" id="cBx"><i class="chd" id="cHd"></i></div></div>
+  <div class="pbtn"><button class="btn btn--ink btn--sm" id="cOk" type="button">Crop and use</button><button class="btn btn--line btn--sm" id="cNo" type="button">Cancel</button><span class="pv" id="cMsg" style="margin:0"></span></div>
+</dialog>
 <script src="../assets/js/admin-shell.js?v=20261127j" data-active="pages"></script>
 <script src="../data/site.js?v=20261127j"></script>
 <script>window.NPS_BASE='../';</script>
@@ -168,7 +176,8 @@
       '<div class="pbtn"><span class="field-a" style="gap:0"><span style="margin-right:12px;display:inline">Fit</span></span><div class="seg" role="group" aria-label="Fit"><button type="button" data-fit="cover" aria-pressed="'+(editing.fit!=='contain')+'">Fill the frame (crop)</button><button type="button" data-fit="contain" aria-pressed="'+(editing.fit==='contain')+'">Show the whole picture</button></div>'+(mobile&&draft.m?'<button class="ib" data-mclear type="button">Use desktop settings on phones</button>':'')+'</div>'+
       '<p class="fine2">Never stretched: the picture keeps its true proportions in every frame. “Fill” crops to fit; “Show the whole picture” leaves space around it.</p></div>'+
       '<div class="panel" style="margin-top:14px"><h2>Replace the picture</h2><p class="intro" style="margin:0">Upload a new photo, or choose one already on the site.</p>'+
-      '<div class="pbtn"><label class="btn btn--ink btn--sm" style="cursor:pointer">Upload a photo<input type="file" accept="image/*" id="up" hidden></label><span class="pv" style="margin:0">'+(im?esc(im.w+' × '+im.h+' px'):'')+(im&&im.w<900&&cur==='hero'?' · small for a large frame; a bigger photo will look sharper':'')+'</span></div>'+
+      '<div class="pbtn"><label class="btn btn--ink btn--sm" style="cursor:pointer">Upload a photo<input type="file" accept="image/*" id="up" hidden></label><span class="pv" style="margin:0">'+(im?esc(im.w+' × '+im.h+' px'):'')+(im&&im.w<900&&cur==='hero'?' · small for a large frame; a bigger photo will look sharper':'')+'</span>'+(im?'<button class="btn btn--line btn--sm" type="button" data-cropimg>Crop this picture</button>':'')+(custom[draft.image]?'<button class="btn btn--line btn--sm" type="button" data-delimg style="color:#a33;border-color:#d9a5a5">Delete this picture</button>':'')+'</div>'+
+      (custom[draft.image]?'<p class="fine2" style="margin-top:8px">This is a photo you uploaded. “Crop” saves a trimmed copy and keeps the original; “Delete” removes the uploaded photo.</p>':'<p class="fine2" style="margin-top:8px">“Crop” saves a trimmed copy of this picture. The original stays on the site.</p>')+
       '<div class="libg" role="group" aria-label="Pictures already on the site">'+libIds.map(function(k){var m=NPS.images[k]; return '<button type="button" data-img="'+esc(k)+'" aria-pressed="'+(k===draft.image)+'" aria-label="'+esc(m.alt||k)+'"><img src="'+m.src+'" alt=""></button>';}).join('')+'</div></div>';
     $('#ed').innerHTML=h;
   }
@@ -191,6 +200,36 @@
   document.addEventListener('input',function(e){ var k=e.target.getAttribute&&e.target.getAttribute('data-k'); if(!k) return; var v=+e.target.value, o={}; o[k]=v; if(mobile){ if(!draft.m) draft.m={fx:draft.fx,fy:draft.fy,zoom:draft.zoom,fit:draft.fit}; Object.assign(draft.m,o); } else Object.assign(draft,o); mark();
     var out=e.target.nextElementSibling; if(out) out.textContent=(k==='zoom'?v.toFixed(2)+'×':v+'%'); var sd=eff(false),sm=eff(true), frs=document.querySelectorAll('[data-fr]'); [sd,sm].forEach(function(s,i){ var img=frs[i]&&frs[i].querySelector('img'), dot=frs[i]&&frs[i].querySelector('.dot'); if(img) img.style.cssText=NPS.fitStyle(s); if(dot){dot.style.left=s.fx+'%';dot.style.top=s.fy+'%';} }); });
   document.addEventListener('change',function(e){ if(e.target.id==='up'&&e.target.files[0]){ var r=new FileReader(); r.onload=function(){ var im=new Image(); im.onload=function(){ var max=1800,k=Math.min(1,max/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas'); c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h); var id='up-'+Date.now().toString(36); custom[id]={src:c.toDataURL('image/jpeg',.86),w:w,h:h,alt:'Uploaded picture'}; NPS.images[id]=custom[id]; draft.image=id; if(draft.m) delete draft.m.image; mark(); render(); }; im.src=r.result; }; r.readAsDataURL(e.target.files[0]); }});
+  /* ---------- delete an uploaded picture / crop any picture (saves a trimmed copy) ---------- */
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-delimg]')){ var id=draft.image; if(!custom[id]) return; var others=[]; Object.keys(store).forEach(function(k){ if(k===cur) return; var s=store[k]; if(s.image===id||(s.m&&s.m.image===id)) others.push(FR[k]?FR[k].n:k); });
+      if(!confirm('Delete this uploaded picture?'+(others.length?'\n\nIt is also used on: '+others.join(', ')+'. Those go back to their original picture.':'')+'\n\nPress “Save image settings” afterwards to finish.')) return;
+      delete custom[id]; delete NPS.images[id]; Object.keys(store).forEach(function(k){ if(store[k].image===id) delete store[k].image; if(store[k].m&&store[k].m.image===id) delete store[k].m.image; });
+      draft.image=(NPS.slotDefaults[cur]||{}).image; if(draft.m) delete draft.m.image; mark(); render(); A.toast&&A.toast('Picture deleted. Press “Save image settings” to finish.'); return; }
+    if(e.target.closest('[data-cropimg]')) openCrop();
+  });
+  var cdlg=document.getElementById('dCrop'), cs=null;
+  function ratioOf(r){ var q=String(r).split('/'); return q.length===2?(+q[0])/(+q[1]):(+q[0]||1); }
+  function cApply(){ var b=document.getElementById('cBx'); b.style.left=cs.x+'px'; b.style.top=cs.y+'px'; b.style.width=cs.w+'px'; b.style.height=cs.h+'px'; }
+  function cFit(ratio){ var W=cs.W,H=cs.H; if(ratio){ var w=Math.min(W*0.92,H*0.92*ratio); cs.w=w; cs.h=w/ratio; } else { cs.w=W*0.9; cs.h=H*0.9; } cs.x=(W-cs.w)/2; cs.y=(H-cs.h)/2; cs.ratio=ratio||0; cApply(); }
+  function cAspButtons(){ var f=FR[cur]||{}, opts=[['free','Free',0],['d','Desktop frame',f.d?ratioOf(f.d):0],['m','Phone frame',f.m?ratioOf(f.m):0],['sq','Square',1],['45','4 : 5',0.8]].filter(function(o){return o[0]==='free'||o[2];}); cs.opts=opts;
+    document.getElementById('cAsp').innerHTML=opts.map(function(o,i){return '<button type="button" data-asp="'+i+'" aria-pressed="'+(i===cs.sel)+'">'+o[1]+'</button>';}).join(''); }
+  function openCrop(){ var im=NPS.images[draft.image]; if(!im) return; cs={sel:1,src:im.src,alt:im.alt}; var el=document.getElementById('cSrc'); document.getElementById('cMsg').textContent=''; cdlg.showModal();
+    el.onload=function(){ cs.W=el.clientWidth; cs.H=el.clientHeight; cs.k=cs.W/el.naturalWidth; cAspButtons(); var o=cs.opts[cs.sel]||cs.opts[0]; if(!cs.opts[cs.sel]) cs.sel=0; cFit(o[2]); cAspButtons(); }; el.src=im.src; if(el.complete&&el.naturalWidth) el.onload(); }
+  document.getElementById('cAsp').addEventListener('click',function(e){ var b=e.target.closest('[data-asp]'); if(!b||!cs) return; cs.sel=+b.getAttribute('data-asp'); cFit(cs.opts[cs.sel][2]); cAspButtons(); });
+  var cdrag=null;
+  document.getElementById('cBx').addEventListener('pointerdown',function(e){ if(!cs) return; cdrag={mode:e.target.id==='cHd'?'size':'move',px:e.clientX,py:e.clientY,x:cs.x,y:cs.y,w:cs.w,h:cs.h}; this.setPointerCapture&&this.setPointerCapture(e.pointerId); e.preventDefault(); });
+  document.getElementById('cBx').addEventListener('pointermove',function(e){ if(!cdrag) return; var dx=e.clientX-cdrag.px, dy=e.clientY-cdrag.py, W=cs.W, H=cs.H;
+    if(cdrag.mode==='move'){ cs.x=Math.max(0,Math.min(W-cs.w,cdrag.x+dx)); cs.y=Math.max(0,Math.min(H-cs.h,cdrag.y+dy)); }
+    else { var w=Math.max(40,cdrag.w+dx), h=cs.ratio?w/cs.ratio:Math.max(40,cdrag.h+dy); if(cdrag.x+w>W){ w=W-cdrag.x; if(cs.ratio) h=w/cs.ratio; } if(cdrag.y+h>H){ h=H-cdrag.y; if(cs.ratio) w=h*cs.ratio; } cs.w=Math.max(40,w); cs.h=Math.max(cs.ratio?40/cs.ratio:40,h); }
+    cApply(); });
+  document.getElementById('cBx').addEventListener('pointerup',function(){ cdrag=null; }); document.getElementById('cBx').addEventListener('pointercancel',function(){ cdrag=null; });
+  document.getElementById('cNo').addEventListener('click',function(){ cdlg.close(); cs=null; });
+  document.getElementById('cOk').addEventListener('click',function(){ if(!cs) return; var el=document.getElementById('cSrc'), sx=cs.x/cs.k, sy=cs.y/cs.k, sw=cs.w/cs.k, sh=cs.h/cs.k, sc=Math.min(1,1800/sw), cw=Math.max(1,Math.round(sw*sc)), ch=Math.max(1,Math.round(sh*sc)), c=document.createElement('canvas'); c.width=cw; c.height=ch;
+    try{ c.getContext('2d').drawImage(el,sx,sy,sw,sh,0,0,cw,ch); var id='up-'+Date.now().toString(36); custom[id]={src:c.toDataURL('image/jpeg',.88),w:cw,h:ch,alt:cs.alt||'Cropped picture'}; NPS.images[id]=custom[id];
+      draft.image=id; draft.fx=50; draft.fy=40; draft.zoom=1; if(draft.m){ delete draft.m.image; draft.m.fx=50; draft.m.fy=40; draft.m.zoom=1; }
+      cdlg.close(); cs=null; mark(); render(); }catch(err){ document.getElementById('cMsg').textContent='Could not crop that picture. Please try again.'; } });
+  cdlg.addEventListener('click',function(e){ if(e.target===cdlg){ cdlg.close(); cs=null; } });
   $('#q').addEventListener('input',function(){ list(this.value); });
   document.addEventListener('input',function(e){ if(e.target.id==='tmz'&&curTm){ tmPatch(curTm,{zoom:+e.target.value}); var o=e.target.nextElementSibling; if(o) o.textContent=(+e.target.value).toFixed(2)+'×'; var im=document.querySelector('#tmf .fit'); if(im) im.style.setProperty('--zoom',e.target.value); } });
   document.addEventListener('change',function(e){ if(e.target.id!=='tmup'||!e.target.files[0]||!curTm) return; var id=curTm, st=$('#tmst'); if(st) st.textContent='Preparing the photo…';
