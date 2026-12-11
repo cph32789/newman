@@ -111,7 +111,7 @@
     var shows=c.show||{};
     return '<div class="ed"><div class="big"><div class="vws">'+c.views.map(function(v,vi){var a=NPS.images[v.before.image],b=NPS.images[v.after.image]; return '<div class="vw" data-vi="'+vi+'"><div class="pics">'+
         [['before',a,'Before'],['after',b,'After']].map(function(x){return '<div class="ph"><img src="'+x[1].src+'" alt="'+x[2]+'"><label class="ib rp">Choose another<input type="file" accept="image/*" data-rep="'+x[0]+'" hidden></label></div>';}).join('')+
-        '</div><div class="vh"><input type="text" data-vl value="'+esc(v.label)+'" aria-label="View name"><button type="button" class="ib danger" data-rmv'+(c.views.length<2?' disabled title="A case needs at least one before and after"':'')+'>Remove this view</button></div></div>';}).join('')+
+        '</div><div class="vh"><input type="text" data-vl value="'+esc(v.label)+'" aria-label="View name"><button type="button" class="ib danger" data-rmv'+(c.views.length<2?' title="This is the only photo set, so removing it deletes the case"':'')+'>Remove this view</button></div></div>';}).join('')+
         '<div class="vw addv"><b>Add another view</b><div class="up"><label class="drop">Before<input type="file" accept="image/*" data-nv="b"><img alt="" hidden></label><label class="drop">After<input type="file" accept="image/*" data-nv="a"><img alt="" hidden></label></div><div class="vh"><input type="text" data-nvl placeholder="View name, e.g. Side"><button type="button" class="ib" data-addv>Add view</button></div><small class="pv" data-vmsg></small></div></div>'+
       '<div><div class="fg">'+L.fields.map(function(k){ return '<label class="'+(k==='implant'||k==='addOn'?'w':'')+'">'+lab[k]+'<input type="text" data-f="'+k+'" value="'+esc(c[k]==null?'':c[k])+'"></label>';}).join('')+'</div>'+
       tagBox(c)+
@@ -139,7 +139,7 @@
   });
   main.addEventListener('click',function(e){
     var li=e.target.closest('.cs'); if(!li) return; var c=caseOf(li); if(!c) return;
-    if(e.target.closest('[data-rmv]')){ var vi=+e.target.closest('.vw').getAttribute('data-vi'); if(c.views.length<2) return; if(!confirm('Remove this before and after view from the case?')) return; var vs=viewsCopy(c); vs.splice(vi,1); cset(c,'views',vs); render(); }
+    if(e.target.closest('[data-rmv]')){ var vi=+e.target.closest('.vw').getAttribute('data-vi'); if(c.views.length<2){ if(confirm('This is the only before and after set in this case, so removing it deletes the whole case.\n\nYou can bring it back from “Deleted cases” at the bottom of this gallery.\n\nDelete the case?')){ cset(c,'deleted',true); openId=null; render(); window.ADMIN&&ADMIN.toast&&ADMIN.toast('Case deleted. Remember to save.'); } return; } if(!confirm('Remove this before and after view from the case?')) return; var vs=viewsCopy(c); vs.splice(vi,1); cset(c,'views',vs); render(); }
     else if(e.target.closest('[data-addv]')){ var m=li.querySelector('[data-vmsg]'); if(!nv.b||!nv.a){ m.textContent='Choose both a before and an after photo.'; return; } var lbl=(li.querySelector('[data-nvl]').value||'').trim()||'View '+(c.views.length+1), vs2=viewsCopy(c); vs2.push({label:lbl,before:newPh(nv.b,null,lbl,'before'),after:newPh(nv.a,null,lbl,'after')}); nv={}; cset(c,'views',vs2); render(); }
   });
   main.addEventListener('input',function(e){
