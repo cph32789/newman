@@ -237,7 +237,6 @@ ${faq ? `<!-- 5. QUESTIONS (specific to this procedure) -->
       <a href="../${prev.id}/"><small>Previous in ${esc(catName(p.cat))}</small><b>${esc(short(prev.title))}</b></a>
       <a href="../${next.id}/" class="next"><small>Next in ${esc(catName(p.cat))}</small><b>${esc(short(next.title))}</b></a>
     </div>
-    <p class="note" style="margin-top:26px">Sample content for the design review. Procedure details are general and need Dr. Newman’s review before launch.</p>
   </div>
 </section>
 
@@ -708,8 +707,7 @@ function buildInsurance() {
 <section class="nextsteps" aria-label="Next steps"><div class="wrap">
   <a href="../your-visit/"><small>Plan your visit</small><b>What happens at a consultation</b><svg><use href="#i-arrow"/></svg></a>
   <a href="../location/"><small>Find us</small><b>Location &amp; directions</b><svg><use href="#i-arrow"/></svg></a>
-</div></section>
-<p class="wrap note" style="padding-block:0 28px">Sample wording for the design review, taken from the current website. The office should confirm all insurance and payment details before launch.</p>`;
+</div></section>`;
   return shell({ title: 'Insurance and financing', desc: 'Insurance and payment at Newman Plastic Surgery in Orlando: cosmetic versus reconstructive coverage, HMO referrals, and patient financing with CareCredit.', dir: 'insurance-financing', body });
 }
 
