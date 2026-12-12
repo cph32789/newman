@@ -145,11 +145,11 @@ NPS.procedures = [
   related:['tummy-tuck','breast-lift','breast-augmentation'] },
 
 /* ----------------------- SKIN & AESTHETICS ----------------------- */
-{ id:'botox', title:'Neuromodulators', cat:'Skin & aesthetics', kind:'non-surgical', img:'f-eyes2', pri:1,
+{ id:'botox', title:'Botox®', cat:'Skin & aesthetics', kind:'non-surgical', img:'f-eyes2', pri:1,
   aka:['botulinum toxin','wrinkle relaxer','neurotoxin','neuromodulator','anti wrinkle injections','botox injections','botox'],
   concerns:['wrinkles','frown lines','forehead lines','crows feet','11 lines','fine lines','expression lines','tired look','smooth forehead'],
   blurb:'A considered approach to expression lines.',
-  detail:'Neuromodulators such as Botox® and Dysport temporarily soften expression lines such as frown lines, forehead lines and crow’s feet. Treatments are quick and placed with care for a natural look.',
+  detail:'Botox temporarily softens expression lines such as frown lines, forehead lines and crow’s feet. Treatments are quick and placed with care for a natural look.',
   related:['dysport','fillers','brow-lift'] },
 { id:'dysport', title:'Dysport®', cat:'Skin & aesthetics', kind:'non-surgical', img:'f-eyes2', pri:3,
   aka:['neuromodulator','wrinkle relaxer','neurotoxin','abobotulinumtoxinA','dysport injections'],
