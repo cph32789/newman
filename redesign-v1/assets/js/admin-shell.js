@@ -19,7 +19,7 @@
   ADMIN.ago = function (t) { var s = (Date.now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' hr ago'; return Math.round(s / 86400) + ' days ago'; };
   ADMIN.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  var NAV = [['index.html', 'dashboard', 'Dashboard'], ['pages.html', 'pages', 'Pages & images'], ['procedures.html', 'procedures', 'Procedures'], ['gallery.html', 'gallery', 'Gallery'], ['discover.html', 'discover', 'Discover'], ['team.html', 'team', 'Team'], ['reviews.html', 'reviews', 'Reviews'], ['media.html', 'media', 'Media'], ['skincare.html', 'skincare', 'Skin care'], ['offers.html', 'offers', 'Offers'], ['inbox.html', 'inbox', 'Inbox'], ['settings.html', 'settings', 'Settings']];
+  var NAV = [['index.html', 'dashboard', 'Dashboard'], ['pages.html', 'pages', 'Pages & images'], ['procedures.html', 'procedures', 'Procedures'], ['gallery.html', 'gallery', 'Gallery'], ['import-case.html', 'import-case', 'Import Case'], ['discover.html', 'discover', 'Discover'], ['team.html', 'team', 'Team'], ['reviews.html', 'reviews', 'Reviews'], ['media.html', 'media', 'Media'], ['skincare.html', 'skincare', 'Skin care'], ['offers.html', 'offers', 'Offers'], ['inbox.html', 'inbox', 'Inbox'], ['settings.html', 'settings', 'Settings']];
   var active = (document.currentScript && document.currentScript.getAttribute('data-active')) || '';
   var inbox = ADMIN.ls.get('nps.inbox', null);
   var newCount = inbox ? inbox.filter(function (m) { return m.status === 'new'; }).length : 3;

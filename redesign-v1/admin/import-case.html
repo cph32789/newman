@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head><script>/* the live preview lives on Render; send GitHub Pages visitors there */if(/\.github\.io$/.test(location.hostname)){location.replace('https://newman-preview.onrender.com/'+location.pathname.replace(/^\/newman\/redesign-v1\/?/,'')+location.search+location.hash);}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Import Case | Admin preview | Newman Plastic Surgery</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=20261212h">
+<link rel="stylesheet" href="../assets/css/styles.css?v=20261212h">
+<link rel="stylesheet" href="../assets/css/admin.css?v=20261212b">
+</head>
+<body class="adm">
+<header id="ah"></header>
+<main class="wrap" style="padding-bottom:70px">
+  <nav class="side" id="an" aria-label="Admin sections"></nav>
+  <h1>Import <em>cases.</em></h1>
+  <p class="intro">Add many before-and-after cases and their photos in one go. Choose a folder that contains a <b>cases.json</b> file and the photos it names. You will see a preview first, and nothing goes public until you press <b>Save changes</b> and then <b>Publish</b>.</p>
+  <section id="imp" aria-live="polite"></section>
+  <div class="tip">Imported cases appear in the <a class="link" href="gallery.html">Gallery</a>, where you can check, reorder, adjust or hide each one. The instructions for your AI (including how to crop and size the photos) are under “How do I prepare the folder?”.</div>
+  <div class="bar"><div class="wrap"><button class="btn btn--ink btn--sm" id="save" type="button">Save changes</button><button class="btn btn--line btn--sm" id="discard" type="button">Discard</button><span class="st" id="st" role="status"></span></div></div>
+</main>
+
+<script src="../assets/js/admin-shell.js?v=20261212h" data-active="import-case"></script>
+<script src="../data/site.js?v=20261212h"></script>
+<script src="../data/procedures.js?v=20261212h"></script>
+<script src="../assets/js/admin-procnames.js?v=20261211a"></script>
+<script src="../data/images.js?v=20261212h"></script>
+<script>window.NPS_BASE='../';</script>
+<script src="../data/library.js?v=20261212h"></script>
+<script src="../assets/js/case-import.js?v=20261212a"></script>
+<script>
+(function(){
+  var NPS=window.NPS, L=NPS.library, byProc={}; NPS.procedures.forEach(function(p){byProc[p.id]=p;});
+  var work=JSON.parse(JSON.stringify(L.load())), dirty=false, CASES, DEFS;
+  var $=function(s){return document.querySelector(s);}, st=$('#st');
+  function recompute(){ CASES=L.merge(work); DEFS=L.defs(work,CASES); }
+  function mark(){ dirty=true; st.textContent='Unsaved changes. Press “Save changes” to keep the imported cases.'; }
+  recompute();
+  var importer=NPSCaseImport.init({
+    mount:$('#imp'),
+    work:function(){return work;}, defs:function(){return DEFS;}, procs:byProc, catList:L.catList, recompute:recompute, mark:mark,
+    nextOrder:function(gid){ return Math.max.apply(null,[0].concat(CASES.filter(function(c){return L.tags(c).indexOf(gid)>-1;}).map(function(c){return L.orderIn(c,gid);})))+1; },
+    done:function(){ recompute(); }
+  });
+  importer.open();
+  $('#save').addEventListener('click',function(){
+    try{ L.save(work); dirty=false; window.ADMIN&&ADMIN.log&&ADMIN.log('Imported cases'); ADMIN.refresh&&ADMIN.refresh(); st.textContent='Saved. Review the new cases in the Gallery, then press Publish.'; }
+    catch(e){ st.textContent='Could not save: this browser is out of room (large photos). Import fewer cases at a time.'; }
+  });
+  $('#discard').addEventListener('click',function(){ work=JSON.parse(JSON.stringify(L.load())); dirty=false; recompute(); importer.open(); st.textContent='Unsaved changes discarded.'; });
+  window.addEventListener('beforeunload',function(e){ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+})();
+</script>
+</body>
+</html>
