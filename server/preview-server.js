@@ -45,6 +45,12 @@ const PORT = +process.env.PORT || 8080;
 let SITE = null;                                   // canonical public address (only used when live)
 try { if (process.env.SITE_URL) { const u = new URL(process.env.SITE_URL); SITE = { origin: u.origin, host: u.host.toLowerCase() }; } } catch (e) { console.error('SITE_URL is not a valid address, ignoring it:', process.env.SITE_URL); }
 const LIVE = !!SITE && !PASS;                      // live = public and indexable on the canonical host
+/* Meta (Facebook) pixel, same ID and same single PageView call the old WordPress site used.
+   Only on public pages of the real domain: never in Admin/API/review, never on the onrender.com preview address, never while a
+   password is set. META_PIXEL_ID=off turns it off; META_PIXEL_ID=<digits> uses another pixel. */
+const PIXEL_ID = (() => { const v = String(process.env.META_PIXEL_ID === undefined ? '910337659369383' : process.env.META_PIXEL_ID).trim(); return /^\d{8,20}$/.test(v) ? v : ''; })();
+const pixelHead = id => "<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','" + id + "');fbq('track','PageView');</script>";
+const pixelBody = id => '<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=' + id + '&ev=PageView&noscript=1"></noscript>';
 const NEVER_INDEX = /^\/(admin|api|review|__gate|uploads\/?$)(\/|$)/;   // private areas stay out of search even when live
 let REDIRECTS = { exact: {}, galleries: {}, hubs: [], prefixes: [] };
 try { REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'redesign-v1', 'data', 'redirects.json'), 'utf8')); } catch (e) { console.warn('No redirects.json found (old addresses will 404):', e.message); }
@@ -196,6 +202,9 @@ function transform(html, req, isAdmin, urlPath) {
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
   if (!/^\/admin\//.test(urlPath)) {   // public pages: apply saved edits to the data before the first page script runs
     html = html.replace(/<script[^>]*src="[^"]*assets\/js\/(?!sync)[^"]*"/i, m => '<script src="/assets/js/overrides.js"></script><script src="/assets/js/pagekit.js"></script><script src="/assets/js/pageedits.js"></script>' + m);
+  }
+  if (PIXEL_ID && LIVE && !isAdmin && !NEVER_INDEX.test(urlPath) && String(host).toLowerCase().split(':')[0] === SITE.host.split(':')[0]) {
+    html = html.replace(/<\/head>/i, m => pixelHead(PIXEL_ID) + m).replace(/<body[^>]*>/i, m => m + pixelBody(PIXEL_ID));
   }
   return html;
 }
