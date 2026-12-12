@@ -836,14 +836,14 @@ function buildPrivacy() {
 }
 
 /* ---------------- Accessibility statement ----------------
-   Linked from the footer next to Privacy & terms. Keep "Last reviewed" current after each accessibility check. */
+   Linked from the footer next to Privacy & terms. */
 function buildAccessibility() {
   const li = t => `<li><span>${t}</span></li>`;
   const body = `
 <section class="vhero wrap" aria-labelledby="acT">
   <p class="eyebrow">Accessibility</p>
   <h1 id="acT" class="display" style="margin-top:14px">A website <em>for everyone.</em></h1>
-  <p class="dblurb">Newman Plastic Surgery wants every visitor to be able to learn about our care and reach our team, including people who use assistive technology. Last reviewed December 2026.</p>
+  <p class="dblurb">Newman Plastic Surgery wants every visitor to be able to learn about our care and reach our team, including people who use assistive technology.</p>
   <div class="acts"><a class="btn btn--ink" href="tel:+14074819505"><svg><use href="#i-phone"/></svg>Call 407.481.9505</a><a class="btn btn--line" href="#help">Get help or report a problem</a></div>
 </section>
 
