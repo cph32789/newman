@@ -136,6 +136,29 @@ const safeNext = n => (typeof n === 'string' && /^\/[^\/\\]/.test(n) || n === '/
 let titles = {};
 try { const c = { console }; c.window = c; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(ROOT, 'data/procedures.js'), 'utf8'), c); c.NPS.procedures.forEach(p => titles[p.id] = p.title.replace(/\s*\(.*\)/, '')); } catch (e) {}
 
+/* ------------------------------------------------------------------ backup snapshot
+   The backup's `state` holds only the saved EDITS (internal ids such as "botox" stay as keys, the shown name
+   "Neuromodulators" is an edit). `snapshot` is a read-only summary of what the live site really shows, so a backup
+   can be read and checked against the site. Restoring ignores it. */
+function siteSnapshot(uploads) {
+  const pub = state.published, rd = k => { try { return JSON.parse(pub[k] || 'null'); } catch (e) { return null; } };
+  const snap = { note: 'Read-only summary of the live (published) site. Restoring a backup ignores this section.', procedures: [], galleryCases: [], missingUploads: [] };
+  try {
+    const c = { console }; c.window = c; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(ROOT, 'data/procedures.js'), 'utf8'), c);
+    const ed = rd('nps.procEdits') || {}, list = c.NPS.procedures.map(p => Object.assign({}, p)), byId = {}; list.forEach(p => byId[p.id] = p);
+    Object.keys(ed).forEach(id => { const e = ed[id] || {}; if (!byId[id] && e.custom) { byId[id] = { id, title: e.title || id, cat: e.cat || 'Face', kind: e.kind || 'non-surgical' }; list.push(byId[id]); } if (byId[id]) { ['title', 'cat', 'kind'].forEach(k => { if (e[k]) byId[id][k] = e[k]; }); if (e.hidden || e.deleted) byId[id].gone = true; } });
+    snap.procedures = list.filter(p => !p.gone).map(p => ({ id: p.id, shownAs: p.title, category: p.cat, kind: p.kind }));
+    const name = {}; snap.procedures.forEach(p => name[p.id] = p.shownAs);
+    const g = rd('nps.gallery2') || {};
+    const ov = g.cases || {}, added = Array.isArray(g.added) ? g.added : [];
+    snap.galleryCases = added.map(x => ({ id: x.id, title: x.title, visible: x.visible !== false, procedures: (x.procedures || []).map(i => name[i] || i) }));
+    snap.galleryEdits = Object.keys(ov).length;
+  } catch (e) { snap.error = 'Could not summarise the site: ' + e.message; }
+  const seen = new Set(); JSON.stringify([state.draft, state.published]).replace(/\/uploads\/([a-f0-9]{20}\.(?:jpg|png|webp))/g, (m, n) => { seen.add(n); return m; });
+  snap.missingUploads = [...seen].filter(n => !(n in uploads));
+  return snap;
+}
+
 /* ------------------------------------------------------------------ publish / rebuild */
 const BUILD = path.join(DATA, 'build');
 const UPLOADS = path.join(DATA, 'uploads'); fs.mkdirSync(UPLOADS, { recursive: true });
@@ -383,7 +406,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/discard' && req.method === 'POST') { state.draft = Object.assign({}, state.published); save(); return json(res, 200, { ok: true }); }
       if (p === '/api/export') {                              // everything: saved state plus the uploaded photos (as base64), one file
         const uploads = {}; try { fs.readdirSync(UPLOADS).forEach(n => { if (/^[a-f0-9]{20}\.(jpg|png|webp)$/.test(n)) uploads[n] = fs.readFileSync(path.join(UPLOADS, n)).toString('base64'); }); } catch (e) {}
-        return send(res, 200, JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state, uploads }), { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="newman-site-backup-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
+        return send(res, 200, JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), snapshot: siteSnapshot(uploads), state, uploads }), { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="newman-site-backup-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
       }
       if (p === '/api/import' && req.method === 'POST') {     // restore a backup made by /api/export (or an older state-only file), then rebuild the published pages
         let b; try { b = JSON.parse(await body(req, 200 * 1024 * 1024)); } catch (e) { return json(res, 400, { ok: false, error: 'That file is not a valid backup.' }); }
