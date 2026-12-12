@@ -227,18 +227,18 @@
   function card(c, idx) {
     var p = c.ref && byId[c.ref], delay = ' style="animation-delay:' + ((idx % 6) * 70) + 'ms"';
     if (c.type === 'procedure' && p) {
-      return '<article class="fc"' + delay + '><button class="ph frame" data-detail="' + p.id + '" aria-label="' + esc(p.title) + '">' + NPS.imgTag('feed.' + c.id, { image: c.img || p.img, fx: 50, fy: 38 }) + '<span class="tag">' + esc(c.eyebrow || p.cat) + '</span></button><div class="body"><h3>' + esc(c.title) + '</h3><p>' + esc(firstSentence(p.detail)) + '</p></div><div class="bar"><button class="link" data-detail="' + p.id + '">Learn more ' + ic('arrow') + '</button><div class="acts">' + saveBtn(p.id) + '<button class="act" data-share="' + p.id + '" aria-label="Share">' + ic('share') + '</button></div></div></article>';
+      return '<article class="fc"' + delay + '><button class="ph frame" data-detail="' + p.id + '" aria-label="' + esc(c.eyebrow || p.cat) + ': ' + esc(p.title) + '">' + NPS.imgTag('feed.' + c.id, { image: c.img || p.img, fx: 50, fy: 38 }) + '<span class="tag">' + esc(c.eyebrow || p.cat) + '</span></button><div class="body"><h3>' + esc(c.title) + '</h3><p>' + esc(firstSentence(p.detail)) + '</p></div><div class="bar"><button class="link" data-detail="' + p.id + '">Learn more ' + ic('arrow') + '</button><div class="acts">' + saveBtn(p.id) + '<button class="act" data-share="' + p.id + '" aria-label="Share">' + ic('share') + '</button></div></div></article>';
     }
     if (c.type === 'guide') {
       var t = topicById[c.ref];
-      return '<article class="fc"' + delay + '><button class="ph frame" data-q="' + esc(t.aka[0]) + '" aria-label="' + esc(c.title) + '">' + NPS.imgTag('feed.' + c.id, { image: c.img, fx: 50, fy: 35 }) + '<span class="tag">' + esc(c.eyebrow) + '</span></button><div class="body"><h3>' + esc(c.title) + '</h3><p>' + esc(t.blurb) + '</p></div><div class="bar"><button class="link" data-q="' + esc(t.aka[0]) + '">See ideas ' + ic('arrow') + '</button></div></article>';
+      return '<article class="fc"' + delay + '><button class="ph frame" data-q="' + esc(t.aka[0]) + '" aria-label="' + esc(c.eyebrow) + ': ' + esc(c.title) + '">' + NPS.imgTag('feed.' + c.id, { image: c.img, fx: 50, fy: 35 }) + '<span class="tag">' + esc(c.eyebrow) + '</span></button><div class="body"><h3>' + esc(c.title) + '</h3><p>' + esc(t.blurb) + '</p></div><div class="bar"><button class="link" data-q="' + esc(t.aka[0]) + '">See ideas ' + ic('arrow') + '</button></div></article>';
     }
     if (c.type === 'insight') {
       return '<article class="fc text t-' + (c.tone || 'sand') + '"' + delay + '><p class="eyebrow">' + esc(c.eyebrow) + '</p><h3>' + esc(c.title) + '</h3>' + (c.text ? '<p>' + esc(c.text) + '</p>' : '') + (c.list ? '<ul>' + c.list.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
         (c.href ? '<a class="link" href="' + esc(c.href) + '" style="align-self:flex-start">' + esc(c.cta) + ' ' + ic('arrow') + '</a>' : c.ref && byId[c.ref] ? '<button class="link" data-detail="' + c.ref + '" style="align-self:flex-start">' + esc(c.cta) + ' ' + ic('arrow') + '</button>' : '<button class="link" data-toconsult style="align-self:flex-start">' + esc(c.cta) + ' ' + ic('arrow') + '</button>') + '</article>';
     }
     if (c.type === 'quote') {
-      return '<article class="fc quote text t-' + (c.tone || 'sand') + '"' + delay + '><div class="stars" aria-label="Five stars">' + '<svg><use href="#i-star"/></svg>'.repeat(5) + '</div><blockquote>“' + esc(c.text) + '”</blockquote><cite>' + esc(c.who) + '</cite></article>';
+      return '<article class="fc quote text t-' + (c.tone || 'sand') + '"' + delay + '><div class="stars" role="img" aria-label="Five stars">' + '<svg><use href="#i-star"/></svg>'.repeat(5) + '</div><blockquote>“' + esc(c.text) + '”</blockquote><cite>' + esc(c.who) + '</cite></article>';
     }
     if (c.type === 'social') {
       var s = NPS.social.filter(function (x) { return x.id === c.soc; })[0], pl = SITE.social[s.platform], rp = byId[s.ref];
@@ -290,7 +290,7 @@
   /* ---------- Voices ---------- */
   function renderVoices() {
     var tr = $('#voices'); if (!tr) return;
-    tr.innerHTML = NPS.voices.map(function (v) { return '<figure class="voice"><div class="stars" aria-label="Five stars">' + '<svg><use href="#i-star"/></svg>'.repeat(5) + '</div><q>' + esc(v.text) + '</q><cite>' + esc(v.who) + '</cite></figure>'; }).join('');
+    tr.innerHTML = NPS.voices.map(function (v) { return '<figure class="voice"><div class="stars" role="img" aria-label="Five stars">' + '<svg><use href="#i-star"/></svg>'.repeat(5) + '</div><q>' + esc(v.text) + '</q><cite>' + esc(v.who) + '</cite></figure>'; }).join('');
     var dots = $('#voiceDots');
     dots.innerHTML = NPS.voices.map(function (v, i) { return '<button aria-label="Review ' + (i + 1) + '" data-vdot="' + i + '"><i></i></button>'; }).join('');
     function upd() {

@@ -46,7 +46,7 @@ const rebase = (h, up) => h
   .replace(/href="#visit"/g, 'href="' + up + 'your-visit/"')
   .replace(/href="#surgeon"/g, 'href="' + up + 'meet-dr-newman/"')
   .replace(/href="#results"/g, 'href="' + up + 'results/"')
-  .replace(/href="(your-visit|meet-dr-newman|results|insurance-financing|location|our-team|reviews|media|skin-care|special-offers|privacy)\//g, 'href="' + up + '$1/')
+  .replace(/href="(your-visit|meet-dr-newman|results|insurance-financing|location|our-team|reviews|media|skin-care|special-offers|privacy|accessibility)\//g, 'href="' + up + '$1/')
   .replace(/href="#discover"/g, 'href="' + up + '#discover"')
   .replace(/(src|href)="assets\//g, '$1="' + up + 'assets/');
 const toBase = h => rebase(h, '../../');
@@ -212,9 +212,9 @@ ${own.length ? `<!-- 4. RESULTS (this procedure's own Library cases) -->
 </section>`}
 
 ${faq ? `<!-- 5. QUESTIONS (specific to this procedure) -->
-<section class="section" id="faq" aria-labelledby="faT">
+<section class="section" id="faq" aria-labelledby="faE faT">
   <div class="wrap pgrid" style="align-items:start">
-    <div class="pmain"><p class="eyebrow">Good questions</p><h2 id="faT" class="h2">About <em>${esc(name.toLowerCase())}.</em></h2>
+    <div class="pmain"><p class="eyebrow" id="faE">Good questions</p><h2 id="faT" class="h2">About <em>${esc(name.toLowerCase())}.</em></h2>
       <p>Can’t find your question? <button class="link" data-toconsult="${p.id}" style="display:inline-flex">Ask us</button></p></div>
     <div class="faqs">${faq.map(([q, a], n) => `<details${n === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
   </div>
@@ -430,7 +430,7 @@ function buildTeam() {
 const webPath = p => (/^(\/|data:|https?:)/.test(p) ? p : '../' + p);
 function buildReviews() {
   const R = NPS.reviews, items = R.items;
-  const cards = items.map(r => `<figure class="rvc"><div class="stars" aria-label="Five stars">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</div>${r.title ? `<h3>${esc(r.title)}</h3>` : ''}<blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.who || 'Patient review')}</b>${[r.procedure, r.source].filter(Boolean).length ? `<span>${esc([r.procedure, r.source].filter(Boolean).join(' · '))}</span>` : ''}${r.link ? `<a class="link" href="${esc(r.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}</figcaption></figure>`).join('');
+  const cards = items.map(r => `<figure class="rvc"><div class="stars" role="img" aria-label="Five stars">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</div>${r.title ? `<h3>${esc(r.title)}</h3>` : ''}<blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.who || 'Patient review')}</b>${[r.procedure, r.source].filter(Boolean).length ? `<span>${esc([r.procedure, r.source].filter(Boolean).join(' · '))}</span>` : ''}${r.link ? `<a class="link" href="${esc(r.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}</figcaption></figure>`).join('');
   const body = `
 <section class="vhero wrap" aria-labelledby="rT">
   <p class="eyebrow">Patient reviews</p>
@@ -835,6 +835,67 @@ function buildPrivacy() {
   return shell({ title: 'Privacy & terms', desc: 'How Newman Plastic Surgery handles your information on this website, and the terms of service for using it.', dir: 'privacy', img: 'home', body });
 }
 
+/* ---------------- Accessibility statement ----------------
+   Linked from the footer next to Privacy & terms. */
+function buildAccessibility() {
+  const li = t => `<li><span>${t}</span></li>`;
+  const body = `
+<section class="vhero wrap" aria-labelledby="acT">
+  <p class="eyebrow">Accessibility</p>
+  <h1 id="acT" class="display" style="margin-top:14px">A website <em>for everyone.</em></h1>
+  <p class="dblurb">Newman Plastic Surgery wants every visitor to be able to learn about our care and reach our team, including people who use assistive technology.</p>
+  <div class="acts"><a class="btn btn--ink" href="tel:+14074819505"><svg><use href="#i-phone"/></svg>Call 407.481.9505</a><a class="btn btn--line" href="#help">Get help or report a problem</a></div>
+</section>
+
+<section class="section on-sand" aria-labelledby="cmT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">Our commitment</p>
+    <h2 id="cmT" class="h2" style="margin-top:14px">The standard <em>we work to.</em></h2>
+    <p style="margin-top:14px">We aim for this website to meet the <a class="link" href="https://www.w3.org/WAI/standards-guidelines/wcag/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.1, Level AA</a>. These guidelines explain how to make web content easier to use for people with disabilities, including people who are blind or have low vision, are deaf or hard of hearing, or have limited movement, speech or cognitive abilities.</p>
+    <p style="margin-top:14px">Accessibility is ongoing work. We check the site when we add new pages and features, and we fix problems as we find them.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="fsT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">What we have done</p>
+    <h2 id="fsT" class="h2" style="margin-top:14px">How this site <em>is built.</em></h2>
+    <ul class="dotsl" style="margin-top:18px">
+      ${li('<b>Keyboard friendly.</b> Every link, button, menu and form can be used with a keyboard, with a clearly visible outline showing where you are. A “Skip to content” link is the first thing on every page.')}
+      ${li('<b>Screen reader support.</b> Pages use clear headings and labelled regions, images have text descriptions, and form fields have labels.')}
+      ${li('<b>Readable text.</b> Text and buttons meet WCAG color contrast levels, and pages work when you zoom in up to 200% or enlarge text on your phone.')}
+      ${li('<b>Less motion.</b> If your device is set to reduce motion, animations on this site are turned down.')}
+      ${li('<b>Before and after photos.</b> Photo galleries that need an age confirmation can be opened with a keyboard or screen reader.')}
+      ${li('<b>Testing.</b> We test pages with automated accessibility checkers and by hand, using a keyboard on desktop and on phones.')}
+    </ul>
+  </div>
+</section>
+
+<section class="section on-sand" aria-labelledby="lmT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">Known limits</p>
+    <h2 id="lmT" class="h2" style="margin-top:14px">Content from <em>other services.</em></h2>
+    <p style="margin-top:14px">Some parts of this site come from other companies, such as YouTube videos, Google Maps, and our social media and review pages. We choose accessible options where we can, but we do not control how those services work. If any of them is hard for you to use, contact us and we will give you the same information another way.</p>
+  </div>
+</section>
+
+<section class="section" id="help" aria-labelledby="hpT">
+  <div class="wrap" style="max-width:52rem">
+    <p class="eyebrow">Need help?</p>
+    <h2 id="hpT" class="h2" style="margin-top:14px">Tell us, and <em>we’ll make it right.</em></h2>
+    <p style="margin-top:14px">If you have trouble using any part of this website, or you need information in a different format, please let us know. We can share anything on this site by phone or email, or help you book a consultation directly.</p>
+    <ul class="dotsl" style="margin-top:18px">
+      ${li('<b>Call:</b> <a class="link" href="tel:+14074819505">407.481.9505</a>, Monday to Friday during office hours')}
+      ${li('<b>Email:</b> <a class="link" href="mailto:info@newmanplasticsurgery.com?subject=Website%20accessibility">info@newmanplasticsurgery.com</a>')}
+      ${li('<b>Visit or write:</b> Newman Plastic Surgery, 444 North Mills Avenue, Orlando, Florida 32803')}
+    </ul>
+    <p style="margin-top:18px">When you contact us, it helps to tell us the page you were on and what went wrong. We aim to respond within two business days.</p>
+    <p style="margin-top:14px">If you need an accommodation for your visit to our office, let us know when you book and we will be glad to help.</p>
+  </div>
+</section>`;
+  return shell({ title: 'Accessibility statement', desc: 'Newman Plastic Surgery’s commitment to an accessible website, what we have done, and how to get help.', dir: 'accessibility', img: 'home', body });
+}
+
 let n = 0;
 P.forEach(p => {
   const dir = path.join(OUT, 'procedures', p.id);
@@ -844,6 +905,6 @@ P.forEach(p => {
 });
 fs.mkdirSync(path.join(OUT, 'your-visit'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'your-visit', 'index.html'), buildVisit());
-[['meet-dr-newman', buildMeet], ['our-team', buildTeam], ['reviews', buildReviews], ['media', buildMedia], ['skin-care', buildSkinCare], ['special-offers', buildOffers], ['results', buildResults], ['insurance-financing', buildInsurance], ['location', buildLocation], ['privacy', buildPrivacy]].forEach(([d, fn]) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.writeFileSync(path.join(OUT, d, 'index.html'), fn()); });
+[['meet-dr-newman', buildMeet], ['our-team', buildTeam], ['reviews', buildReviews], ['media', buildMedia], ['skin-care', buildSkinCare], ['special-offers', buildOffers], ['results', buildResults], ['insurance-financing', buildInsurance], ['location', buildLocation], ['privacy', buildPrivacy], ['accessibility', buildAccessibility]].forEach(([d, fn]) => { fs.mkdirSync(path.join(OUT, d), { recursive: true }); fs.writeFileSync(path.join(OUT, d, 'index.html'), fn()); });
 console.log('built', n, 'procedure pages + your-visit + meet-dr-newman + results');
 if (OUT !== ROOT) fs.writeFileSync(path.join(OUT, '_removed.json'), JSON.stringify(baseIds.filter(id => !byId[id])));
