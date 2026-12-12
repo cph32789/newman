@@ -462,4 +462,11 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, e.code === 413 ? 413 : 500, e.code === 413 ? 'Too large' : 'Server error', { 'Content-Type': 'text/plain' }); else res.end();
   }
 });
+/* A code deploy must reach the published pages too: they are built from the repo's templates, so rebuild once at start-up.
+   The previous build keeps serving until the new one is swapped in. */
+if (fs.existsSync(BUILD)) {
+  const startOrigin = (process.env.RENDER_EXTERNAL_URL || ('http://localhost:' + PORT)).replace(/\/+$/, '');
+  rebuild(startOrigin).then(r => console.log(r.ok ? 'Start-up rebuild done' : 'Start-up rebuild FAILED: ' + r.error));
+}
+
 server.listen(PORT, () => console.log(`Newman preview on :${PORT}  gate=${PASS ? 'on' : 'OFF'}  live=${LIVE}  email=${process.env.RESEND_API_KEY ? (/@resend\.dev\b/.test(MAIL_FROM()) ? 'TEST SENDER (resend.dev)' : 'on') : 'OFF'}  data=${DATA}`));
