@@ -1,5 +1,7 @@
 # Newman Plastic Surgery — site mirror and redesign concept
 
+> **AI assistants: read [`CLAUDE.md`](CLAUDE.md) first. Do not change code, commit, push or merge without the owner's explicit permission. This site is live.**
+
 This repository holds two things, both published with GitHub Pages:
 
 | What | Live URL |
