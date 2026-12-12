@@ -212,9 +212,9 @@ ${own.length ? `<!-- 4. RESULTS (this procedure's own Library cases) -->
 </section>`}
 
 ${faq ? `<!-- 5. QUESTIONS (specific to this procedure) -->
-<section class="section" id="faq" aria-labelledby="faT">
+<section class="section" id="faq" aria-labelledby="faE faT">
   <div class="wrap pgrid" style="align-items:start">
-    <div class="pmain"><p class="eyebrow">Good questions</p><h2 id="faT" class="h2">About <em>${esc(name.toLowerCase())}.</em></h2>
+    <div class="pmain"><p class="eyebrow" id="faE">Good questions</p><h2 id="faT" class="h2">About <em>${esc(name.toLowerCase())}.</em></h2>
       <p>Can’t find your question? <button class="link" data-toconsult="${p.id}" style="display:inline-flex">Ask us</button></p></div>
     <div class="faqs">${faq.map(([q, a], n) => `<details${n === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
   </div>
@@ -430,7 +430,7 @@ function buildTeam() {
 const webPath = p => (/^(\/|data:|https?:)/.test(p) ? p : '../' + p);
 function buildReviews() {
   const R = NPS.reviews, items = R.items;
-  const cards = items.map(r => `<figure class="rvc"><div class="stars" aria-label="Five stars">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</div>${r.title ? `<h3>${esc(r.title)}</h3>` : ''}<blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.who || 'Patient review')}</b>${[r.procedure, r.source].filter(Boolean).length ? `<span>${esc([r.procedure, r.source].filter(Boolean).join(' · '))}</span>` : ''}${r.link ? `<a class="link" href="${esc(r.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}</figcaption></figure>`).join('');
+  const cards = items.map(r => `<figure class="rvc"><div class="stars" role="img" aria-label="Five stars">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</div>${r.title ? `<h3>${esc(r.title)}</h3>` : ''}<blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.who || 'Patient review')}</b>${[r.procedure, r.source].filter(Boolean).length ? `<span>${esc([r.procedure, r.source].filter(Boolean).join(' · '))}</span>` : ''}${r.link ? `<a class="link" href="${esc(r.link)}" target="_blank" rel="noopener">Read the original</a>` : ''}</figcaption></figure>`).join('');
   const body = `
 <section class="vhero wrap" aria-labelledby="rT">
   <p class="eyebrow">Patient reviews</p>
