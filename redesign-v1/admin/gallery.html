@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Gallery | Admin preview | Newman Plastic Surgery</title>
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="stylesheet" href="../assets/css/fonts.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/styles.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/admin.css?v=20261127j">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=20261212h">
+<link rel="stylesheet" href="../assets/css/styles.css?v=20261212h">
+<link rel="stylesheet" href="../assets/css/admin.css?v=20261212b">
 </head>
 <body class="adm">
 <header id="ah"></header>
@@ -27,6 +27,21 @@
   <div class="bar"><div class="wrap"><button class="btn btn--ink btn--sm" id="save" type="button">Save changes</button><button class="btn btn--line btn--sm" id="discard" type="button">Discard</button><span class="st" id="st" role="status"></span></div></div>
 </main>
 
+<dialog class="crop" id="dCrop" aria-labelledby="dCropT">
+  <h2 id="dCropT">Crop &amp; adjust photo</h2>
+  <p class="pv" style="margin:0 0 12px">Drag the photo to move it where you want it. Use <b>Zoom</b> to crop in closer. The picture is shown exactly as visitors will see it, and your original photo is never cut.</p>
+  <div class="cbox">
+    <div class="frame cf" id="cFrame" aria-label="Photo preview. Drag the photo to reposition it."><img class="fit" id="cImg" alt=""></div>
+    <div class="cctl">
+      <label>Zoom<input type="range" id="cZoom" min="1" max="3" step="0.05"><output id="cZo"></output></label>
+      <label class="cchk"><input type="checkbox" id="cFit"> Show the whole photo (no cropping)</label>
+      <div class="rotbtns"><button class="ib" type="button" data-rot="-1">⟲ Rotate left</button><button class="ib" type="button" data-rot="1">⟳ Rotate right</button></div>
+      <button class="ib" type="button" id="cReset">Reset</button>
+    </div>
+  </div>
+  <div class="pbtn"><button class="btn btn--ink btn--sm" id="cOk" type="button">Done</button><button class="btn btn--line btn--sm" id="cNo" type="button">Cancel</button><span class="pv" id="cMsg" style="margin:0"></span></div>
+</dialog>
+
 <dialog class="dlg" id="dAdd" aria-labelledby="dAddT">
   <h2 id="dAddT">Add a gallery</h2>
   <div class="tabs" role="group"><button class="ib" type="button" data-mode="proc" aria-pressed="true">For a procedure</button><button class="ib" type="button" data-mode="custom" aria-pressed="false">Custom gallery</button></div>
@@ -35,12 +50,13 @@
   <div class="pbtn"><button class="btn btn--ink btn--sm" id="dOk" type="button">Add gallery</button><button class="btn btn--line btn--sm" id="dNo" type="button">Cancel</button></div>
 </dialog>
 
-<script src="../assets/js/admin-shell.js?v=20261127j" data-active="gallery"></script>
-<script src="../data/site.js?v=20261127j"></script>
-<script src="../data/procedures.js?v=20261127j"></script>
-<script src="../data/images.js?v=20261127j"></script>
+<script src="../assets/js/admin-shell.js?v=20261212h" data-active="gallery"></script>
+<script src="../data/site.js?v=20261212h"></script>
+<script src="../data/procedures.js?v=20261212h"></script>
+<script src="../assets/js/admin-procnames.js?v=20261211a"></script>
+<script src="../data/images.js?v=20261212h"></script>
 <script>window.NPS_BASE='../';</script>
-<script src="../data/library.js?v=20261127j"></script>
+<script src="../data/library.js?v=20261212h"></script>
 <script>
 (function(){
   var NPS=window.NPS, L=NPS.library, P=NPS.procedures, byProc={}; P.forEach(function(p){byProc[p.id]=p;});
@@ -54,7 +70,8 @@
   function recompute(){ CASES=L.merge(work); work.added.forEach(function(c){c.views.forEach(function(v){['before','after'].forEach(function(k){var p=v[k]; if(p.src) NPS.images[p.image]={src:p.src,w:p.w,h:p.h,alt:p.alt||''};});});}); DEFS=L.defs(work,CASES); }
   function gset(id,k,v){ work.galleries[id]=work.galleries[id]||{}; work.galleries[id][k]=v; mark(); recompute(); }
   function cset(c,k,v){ if(c.added){ var a=work.added.filter(function(x){return x.id===c.id;})[0]; if(k==='show'){a.show=Object.assign({},a.show,v);} else a[k]=v; } else { var o=work.cases[c.id]=work.cases[c.id]||{}; if(k==='show') o.show=Object.assign({},o.show,v); else o[k]=v; } mark(); recompute(); }
-  function inG(id,deleted){ return CASES.filter(function(c){return c.primary===id&&!!c.deleted===!!deleted;}).sort(function(a,b){return (a.order||0)-(b.order||0);}); }
+  function inG(id,deleted){ return CASES.filter(function(c){return L.tags(c).indexOf(id)>-1&&!!c.deleted===!!deleted;}).sort(function(a,b){return L.orderIn(a,id)-L.orderIn(b,id);}); }
+  function gname(id){ var g=DEFS.map[id]; return g?g.name:(byProc[id]?byProc[id].title.replace(/\s*\(.*\)/,''):id); }
   function sidebar(){
     var live=DEFS.ids.filter(function(i){return !DEFS.map[i].deleted;}), dead=DEFS.ids.filter(function(i){return DEFS.map[i].deleted;});
     var cats=L.catList(), html='';
@@ -65,7 +82,7 @@
     $('#gsel').innerHTML=live.concat(dead).map(function(i){var g=DEFS.map[i]; return '<option value="'+esc(i)+'"'+(i===cur?' selected':'')+'>'+esc(g.name)+(g.ageGate?' (18+)':'')+(g.deleted?' (deleted)':'')+'</option>';}).join('');
   }
   function line(c){ var b=[]; if(c.age) b.push(c.age+' years old'); if(c.height) b.push(c.height); if(c.weight) b.push(c.weight); if(c.postop) b.push(c.postop); return b.join(' · ')||'No details'; }
-  function thumb(c){var v=c.views[0], a=NPS.images[v.before.image], b=NPS.images[v.after.image]; return '<span class="th"><span><img src="'+a.src+'" alt=""></span><span><img src="'+b.src+'" alt=""></span></span>';}
+  function thumb(c){var v=c.views[0], a=NPS.images[v.before.image], b=NPS.images[v.after.image]; return '<span class="th"><span><img class="fit" src="'+a.src+'" alt="" style="'+NPS.fitStyle(v.before)+'"></span><span><img class="fit" src="'+b.src+'" alt="" style="'+NPS.fitStyle(v.after)+'"></span></span>';}
   function render(){
     recompute(); if(!DEFS.map[cur]) cur=DEFS.ids[0]; sidebar();
     var g=DEFS.map[cur]; if(!g){ main.innerHTML='<div class="panel"><h2>No galleries yet</h2><p class="intro">Use “Add gallery” to start.</p></div>'; return; }
@@ -86,18 +103,33 @@
   function caseRow(c,i,L1){
     var on=c.visible!==false, chk=!!c.checked;
     return '<li class="cs'+(on?'':' off')+(openId===c.id?' open':'')+'" data-id="'+esc(c.id)+'"><div class="hd"><span class="grip" data-grip title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="no">'+(i+1)+'</span>'+thumb(c)+
-      '<div class="meta"><b>'+esc(c.patient||c.id)+' · '+esc(c.title||'')+(chk?'<span class="abadge b-ok">CHECKED</span>':'<span class="abadge b-chk">TO CHECK</span>')+'</b><small>'+esc(c.addOn||'')+(c.addOn?' · ':'')+esc(line(c))+'</small></div>'+
+      '<div class="meta"><b>'+esc(c.patient||c.id)+' · '+esc(c.title||'')+(chk?'<span class="abadge b-ok">CHECKED</span>':'<span class="abadge b-chk">TO CHECK</span>')+'</b><small>'+esc(c.addOn||'')+(c.addOn?' · ':'')+esc(line(c))+'</small>'+(L.tags(c).length>1?'<small class="tg-line">Also in: '+L.tags(c).filter(function(t){return t!==cur;}).map(function(t){return esc(gname(t));}).join(', ')+'</small>':'')+'</div>'+
       '<div class="ctl"><button class="ib" data-up aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button class="ib" data-down aria-label="Move down"'+(i===L1.length-1?' disabled':'')+'>↓</button><button class="ib" data-edit aria-expanded="'+(openId===c.id)+'">'+(openId===c.id?'Close':'Edit')+'</button>'+
       '<label class="sw" title="Show in the gallery"><input type="checkbox" data-vis'+(on?' checked':'')+' aria-label="Show in the gallery"><i></i></label></div></div>'+(openId===c.id?editor(c):'')+'</li>';
+  }
+  /* ---------- procedures a case is tagged to (copy / move) ---------- */
+  function tagOptions(c){
+    var have=L.tags(c), seen={}, opts=[];
+    P.forEach(function(p){ seen[p.id]=1; if(have.indexOf(p.id)<0&&!(DEFS.map[p.id]&&DEFS.map[p.id].deleted)) opts.push([p.id,gname(p.id),(DEFS.map[p.id]&&DEFS.map[p.id].cat)||p.cat]); });
+    DEFS.ids.forEach(function(i){ if(!seen[i]&&have.indexOf(i)<0&&!DEFS.map[i].deleted) opts.push([i,DEFS.map[i].name,DEFS.map[i].cat]); });
+    opts.sort(function(a,b){return a[1].localeCompare(b[1]);});
+    return opts.map(function(o){ var cn=L.catList().filter(function(k){return k.key===o[2];})[0]; return '<option value="'+esc(o[0])+'">'+esc(o[1])+(cn?' · '+esc(cn.name):'')+'</option>'; }).join('');
+  }
+  function tagBox(c){
+    var tags=L.tags(c);
+    return '<div class="tagbox"><span class="lbl">Shows in these procedures</span><div class="tags">'+tags.map(function(t){ return '<span class="tchip">'+esc(gname(t))+(tags.length>1?'<button type="button" data-trm="'+esc(t)+'" title="Remove this tag" aria-label="Remove tag: '+esc(gname(t))+'">×</button>':'')+'</span>'; }).join('')+'</div>'+(tags.length>1?'<p class="pv" style="margin:0 0 8px">Tagged by mistake? Press the × next to a procedure to remove that tag.</p>':'<p class="pv" style="margin:0 0 8px">A case needs at least one procedure. To change its only procedure, choose another below and press “Move here instead”.</p>')+
+      '<div class="tagadd"><select data-tsel aria-label="Choose a procedure"><option value="">Choose a procedure…</option>'+tagOptions(c)+'</select><button class="ib" data-tadd type="button">Also show here</button><button class="ib" data-tmove type="button">Move here instead</button></div>'+
+      '<p class="pv" style="margin:6px 0 0">“Also show here” adds the case to that procedure as well, so someone who had two procedures appears in both and each page links to the other. “Move here instead” takes it out of “'+esc(gname(cur))+'”.</p></div>';
   }
   function editor(c){
     var lab={title:'Title',addOn:'Also done with (add-on)',patient:'Patient name',age:'Age',height:'Height',weight:'Weight',postop:'Time since surgery',implant:'Implant information'};
     var shows=c.show||{};
     return '<div class="ed"><div class="big"><div class="vws">'+c.views.map(function(v,vi){var a=NPS.images[v.before.image],b=NPS.images[v.after.image]; return '<div class="vw" data-vi="'+vi+'"><div class="pics">'+
-        [['before',a,'Before'],['after',b,'After']].map(function(x){return '<div class="ph"><img src="'+x[1].src+'" alt="'+x[2]+'"><label class="ib rp">Choose another<input type="file" accept="image/*" data-rep="'+x[0]+'" hidden></label></div>';}).join('')+
-        '</div><div class="vh"><input type="text" data-vl value="'+esc(v.label)+'" aria-label="View name"><button type="button" class="ib danger" data-rmv'+(c.views.length<2?' disabled title="A case needs at least one before and after"':'')+'>Remove this view</button></div></div>';}).join('')+
+        [['before',a,'Before'],['after',b,'After']].map(function(x){return '<div class="ph"><div class="frame pf"><img class="fit" src="'+x[1].src+'" alt="'+x[2]+'" style="'+NPS.fitStyle(v[x[0]])+'"></div><div class="pbtns"><button class="ib" type="button" data-crop="'+x[0]+'">Crop &amp; adjust</button><label class="ib rp">Choose another<input type="file" accept="image/*" data-rep="'+x[0]+'" hidden></label></div></div>';}).join('')+
+        '</div><div class="vh"><input type="text" data-vl value="'+esc(v.label)+'" aria-label="View name"><button type="button" class="ib danger" data-rmv'+(c.views.length<2?' title="This is the only photo set, so removing it deletes the case"':'')+'>Remove this view</button></div></div>';}).join('')+
         '<div class="vw addv"><b>Add another view</b><div class="up"><label class="drop">Before<input type="file" accept="image/*" data-nv="b"><img alt="" hidden></label><label class="drop">After<input type="file" accept="image/*" data-nv="a"><img alt="" hidden></label></div><div class="vh"><input type="text" data-nvl placeholder="View name, e.g. Side"><button type="button" class="ib" data-addv>Add view</button></div><small class="pv" data-vmsg></small></div></div>'+
       '<div><div class="fg">'+L.fields.map(function(k){ return '<label class="'+(k==='implant'||k==='addOn'?'w':'')+'">'+lab[k]+'<input type="text" data-f="'+k+'" value="'+esc(c[k]==null?'':c[k])+'"></label>';}).join('')+'</div>'+
+      tagBox(c)+
       '<div class="chk" role="group" aria-label="Details shown to the public"><span style="font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);width:100%">Show these details publicly</span>'+SHOW.map(function(k){return '<label><input type="checkbox" data-show="'+k+'"'+(shows[k]!==false?' checked':'')+'> '+SHOWL[k]+'</label>';}).join('')+'</div>'+
       '<div class="row2"><label class="chk" style="margin:0"><label><input type="checkbox" data-checked'+(c.checked?' checked':'')+'> I checked these details against our records</label></label>'+(c.added?'':'<button class="ib" data-revert type="button">Undo my edits</button>')+'<button class="ib danger" data-delc type="button">Delete case</button></div>'+
       '<p class="pv">Public card: <b>'+esc(c.patient||'')+'</b> · '+esc(c.title||'')+(c.addOn?' · '+esc(c.addOn):'')+' · '+esc(line(c))+'</p></div></div></div>';
@@ -122,12 +154,42 @@
   });
   main.addEventListener('click',function(e){
     var li=e.target.closest('.cs'); if(!li) return; var c=caseOf(li); if(!c) return;
-    if(e.target.closest('[data-rmv]')){ var vi=+e.target.closest('.vw').getAttribute('data-vi'); if(c.views.length<2) return; if(!confirm('Remove this before and after view from the case?')) return; var vs=viewsCopy(c); vs.splice(vi,1); cset(c,'views',vs); render(); }
+    if(e.target.closest('[data-rmv]')){ var vi=+e.target.closest('.vw').getAttribute('data-vi'); if(c.views.length<2){ if(confirm('This is the only before and after set in this case, so removing it deletes the whole case.\n\nYou can bring it back from “Deleted cases” at the bottom of this gallery.\n\nDelete the case?')){ cset(c,'deleted',true); openId=null; render(); window.ADMIN&&ADMIN.toast&&ADMIN.toast('Case deleted. Remember to save.'); } return; } if(!confirm('Remove this before and after view from the case?')) return; var vs=viewsCopy(c); vs.splice(vi,1); cset(c,'views',vs); render(); }
     else if(e.target.closest('[data-addv]')){ var m=li.querySelector('[data-vmsg]'); if(!nv.b||!nv.a){ m.textContent='Choose both a before and an after photo.'; return; } var lbl=(li.querySelector('[data-nvl]').value||'').trim()||'View '+(c.views.length+1), vs2=viewsCopy(c); vs2.push({label:lbl,before:newPh(nv.b,null,lbl,'before'),after:newPh(nv.a,null,lbl,'after')}); nv={}; cset(c,'views',vs2); render(); }
   });
   main.addEventListener('input',function(e){
     var t=e.target; if(!t.matches||!t.matches('[data-vl]')) return; var li=t.closest('.cs'), c=caseOf(li), vi=+t.closest('.vw').getAttribute('data-vi'), vs=viewsCopy(c); vs[vi].label=t.value; cset(c,'views',vs);
   });
+  /* ---------- crop & adjust a photo (focus point, zoom, whole-photo, rotate); the original is never cut ---------- */
+  var cdlg=$('#dCrop'), cr=null;
+  function cShow(){ var s={fx:cr.fx,fy:cr.fy,zoom:cr.zoom,fit:cr.fit?'contain':'cover'}; $('#cImg').setAttribute('style',NPS.fitStyle(s)); $('#cImg').src=cr.src; $('#cZoom').value=cr.zoom; $('#cZo').textContent=(+cr.zoom).toFixed(2)+'×'; $('#cFit').checked=!!cr.fit; $('#cZoom').disabled=!!cr.fit; }
+  function cOpen(c,vi,ba){ var ph=c.views[vi][ba], im=NPS.images[ph.image]; if(!im) return; cr={id:c.id,vi:vi,ba:ba,src:im.src,fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',rot:null,orig:{fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',src:im.src}}; $('#cMsg').textContent=''; $('#cFrame').style.aspectRatio=String(NPS.pairRatio(c.views[vi])); cShow(); cdlg.showModal(); }
+  main.addEventListener('click',function(e){ var b=e.target.closest('[data-crop]'); if(!b) return; var li=b.closest('.cs'), c=caseOf(li); if(!c) return; cOpen(c,+b.closest('.vw').getAttribute('data-vi'),b.getAttribute('data-crop')); });
+  /* Drag moves the photo WITH the pointer (drag right = photo moves right). The focus point works the other way round, so convert the pixel move into a focus change. */
+  var cDrag=null;
+  function cK(){ var fr=$('#cFrame').getBoundingClientRect(), im=$('#cImg'), nw=im.naturalWidth||fr.width, nh=im.naturalHeight||fr.height, z=+cr.zoom||1, sc=Math.max(fr.width/nw,fr.height/nh), ox=nw*sc-fr.width, oy=nh*sc-fr.height; return {x:(z*ox+(z-1)*fr.width)/100, y:(z*oy+(z-1)*fr.height)/100}; }
+  function clamp(v){ return Math.round(Math.max(0,Math.min(100,v))*10)/10; }
+  $('#cFrame').addEventListener('pointerdown',function(e){ if(!cr||cr.fit) return; cDrag={x:e.clientX,y:e.clientY,fx:cr.fx,fy:cr.fy,k:cK()}; this.setPointerCapture&&this.setPointerCapture(e.pointerId); e.preventDefault(); });
+  $('#cFrame').addEventListener('pointermove',function(e){ if(!cDrag) return; var k=cDrag.k; if(k.x>0.5) cr.fx=clamp(cDrag.fx-(e.clientX-cDrag.x)/k.x); if(k.y>0.5) cr.fy=clamp(cDrag.fy-(e.clientY-cDrag.y)/k.y); cShow(); });
+  $('#cFrame').addEventListener('pointerup',function(){ cDrag=null; }); $('#cFrame').addEventListener('pointercancel',function(){ cDrag=null; });
+  $('#cZoom').addEventListener('input',function(){ cr.zoom=+this.value; cShow(); });
+  $('#cFit').addEventListener('change',function(){ cr.fit=this.checked; cShow(); });
+  $('#cReset').addEventListener('click',function(){ cr.fx=50; cr.fy=40; cr.zoom=1; cr.fit=false; cShow(); });
+  $('#cNo').addEventListener('click',function(){ cdlg.close(); cr=null; });
+  function canvasUpload(cv,cb){ cv.toBlob(function(bl){
+    if(window.NPSSYNC&&bl) fetch('/api/upload',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:bl}).then(function(r){return r.json();}).then(function(j){ if(!j.ok) throw new Error(j.error||'Upload failed'); cb({src:j.url,w:cv.width,h:cv.height}); }).catch(function(){ cb(null,'Could not save the rotated photo. Please try again.'); });
+    else cb({src:cv.toDataURL('image/jpeg',.88),w:cv.width,h:cv.height}); },'image/jpeg',.88); }
+  cdlg.addEventListener('click',function(e){ var rb=e.target.closest('[data-rot]'); if(!rb||!cr) return; var dir=+rb.getAttribute('data-rot'), m=$('#cMsg'); m.textContent='Rotating…';
+    var im=new Image(); im.onload=function(){ var w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas'); cv.width=h; cv.height=w; var x=cv.getContext('2d'); x.translate(h/2,w/2); x.rotate(dir*Math.PI/2); x.drawImage(im,-w/2,-h/2);
+      canvasUpload(cv,function(r,err){ if(err||!r){ m.textContent=err||'Try again'; return; } cr.rot=r; cr.src=r.src; cr.fx=50; cr.fy=40; cr.zoom=1; cr.fit=false; m.textContent=''; cShow(); }); };
+    im.onerror=function(){ m.textContent='Could not read that photo.'; }; im.src=cr.src; });
+  $('#cOk').addEventListener('click',function(){ if(!cr) return; var c=CASES.filter(function(x){return x.id===cr.id;})[0]; if(!c){ cdlg.close(); return; }
+    var vs=viewsCopy(c), v=vs[cr.vi], old=v[cr.ba], ph;
+    if(cr.rot){ ph=newPh(cr.rot,old,v.label,cr.ba); } else ph=old;
+    ph.fx=cr.fx; ph.fy=cr.fy; ph.zoom=cr.zoom; if(cr.fit) ph.fit='contain'; else delete ph.fit;
+    v[cr.ba]=ph; cset(c,'views',vs); cdlg.close(); cr=null; render(); window.ADMIN&&ADMIN.toast&&ADMIN.toast('Photo updated. Remember to save.'); });
+  cdlg.addEventListener('click',function(e){ if(e.target===cdlg){ cdlg.close(); cr=null; } });
+
   /* ---------- gallery-level actions ---------- */
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-g]'); if(b){ cur=b.getAttribute('data-g'); openId=null; showDel=false; history.replaceState(null,'','#'+cur); render(); return; }
@@ -156,6 +218,21 @@
     if(f==='age'&&/^\d+$/.test(v)) v=+v; cset(c,f,v);
     c=CASES.filter(function(x){return x.id===li.getAttribute('data-id');})[0]; var pv=li.querySelector('.pv'); if(pv) pv.innerHTML='Public card: <b>'+esc(c.patient||'')+'</b> · '+esc(c.title||'')+(c.addOn?' · '+esc(c.addOn):'')+' · '+esc(line(c));
   });
+  function ensureGallery(id){ if(!DEFS.map[id]||DEFS.map[id].deleted){ work.galleries[id]=Object.assign(work.galleries[id]||{},{created:true,deleted:false}); recompute(); } }
+  function setTags(c,tags,primary){ if(tags.indexOf(primary)<0) primary=tags[0]; cset(c,'procedures',tags); cset(c,'primary',primary); }
+  main.addEventListener('click',function(e){
+    var li=e.target.closest('.cs'); if(!li) return; var c0=caseOf(li); if(!c0) return;
+    var rm=e.target.closest('[data-trm]');
+    if(rm){ var t=rm.getAttribute('data-trm'), tg=L.tags(c0).filter(function(x){return x!==t;}); if(!tg.length) return;
+      if(!confirm('Remove the “'+gname(t)+'” tag from this case?\n\nThe case stays in '+tg.map(gname).join(', ')+(t===cur?' and disappears from this list.':'.'))) return;
+      setTags(c0,tg,c0.primary===t?tg[0]:c0.primary); if(t===cur) openId=null; window.ADMIN&&ADMIN.toast&&ADMIN.toast('Removed from '+gname(t)+'. Remember to save.'); render(); return; }
+    var add=e.target.closest('[data-tadd]'), mvb=e.target.closest('[data-tmove]');
+    if(add||mvb){ var sel=li.querySelector('[data-tsel]'), tid=sel&&sel.value; if(!tid){ if(sel) sel.focus(); return; }
+      ensureGallery(tid); var tags=L.tags(c0);
+      if(add){ tags.push(tid); setTags(c0,tags,c0.primary); }
+      else { var was=c0.primary===cur; tags=tags.filter(function(x){return x!==cur;}); if(tags.indexOf(tid)<0) tags.push(tid); setTags(c0,tags,was?tid:c0.primary); openId=null; window.ADMIN&&ADMIN.toast&&ADMIN.toast('Moved to '+gname(tid)+'. Remember to save.'); }
+      render(); return; }
+  });
   main.addEventListener('click',function(e){
     var li=e.target.closest('.cs'); if(!li) return; var id=li.getAttribute('data-id'), L1=inG(cur,false), c=CASES.filter(function(x){return x.id===id;})[0], i=L1.indexOf(c);
     if(e.target.closest('[data-up]')) mv(L1,i,i-1);
@@ -166,7 +243,7 @@
     else if(e.target.closest('[data-restore]')){ cset(c,'deleted',false); render(); }
   });
   /* order numbers follow position; patients still called “Patient 3” are renumbered to their place, custom names are left alone */
-  function renum(L1){ L1.forEach(function(x,i){ cset(x,'order',i+1); if(/^Patient\s*\d+$/i.test(String(x.patient||'').trim())) cset(x,'patient','Patient '+(i+1)); }); }
+  function renum(L1){ L1.forEach(function(x,i){ var go=Object.assign({},x.gorder||{}); go[cur]=i+1; cset(x,'gorder',go); if(x.primary===cur){ cset(x,'order',i+1); if(/^Patient\s*\d+$/i.test(String(x.patient||'').trim())) cset(x,'patient','Patient '+(i+1)); } }); }
   function mv(L1,from,to){ if(to<0||to>=L1.length) return; var c=L1.splice(from,1)[0]; L1.splice(to,0,c); renum(L1); render(); }
   /* drag to reorder */
   var dragId=null;
@@ -214,7 +291,7 @@
     if(e.target.id==='ncNo'){ $('#newc').innerHTML=''; return; }
     if(e.target.id!=='ncOk') return;
     if(!up.b1||!up.a1){ $('#ncMsg').textContent='Please add both a before and an after photo.'; return; }
-    var id='new-'+Date.now().toString(36), g=DEFS.map[cur], order=Math.max.apply(null,[0].concat(CASES.filter(function(c){return c.primary===cur;}).map(function(c){return c.order||0;})))+1;
+    var id='new-'+Date.now().toString(36), g=DEFS.map[cur], order=Math.max.apply(null,[0].concat(CASES.filter(function(c){return L.tags(c).indexOf(cur)>-1;}).map(function(c){return L.orderIn(c,cur);})))+1;
     function ph(k,view,ba){ var r=up[k]; return {image:id+'-'+view+'-'+ba,src:r.src,w:r.w,h:r.h,alt:(ba==='before'?'Before':'After')+': '+g.name+' patient, '+view+' view',fx:50,fy:40,zoom:1}; }
     var views=[{label:'Front',before:ph('b1','front','before'),after:ph('a1','front','after')}];
     if(up.b2&&up.a2) views.push({label:$('#ncV2').value.trim()||'View 2',before:ph('b2','view2','before'),after:ph('a2','view2','after')});

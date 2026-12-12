@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Procedures | Admin preview | Newman Plastic Surgery</title>
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="stylesheet" href="../assets/css/fonts.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/styles.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/admin.css?v=20261127j">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=20261212h">
+<link rel="stylesheet" href="../assets/css/styles.css?v=20261212h">
+<link rel="stylesheet" href="../assets/css/admin.css?v=20261212b">
 </head>
 <body class="adm">
 <header id="ah"></header>
@@ -17,7 +17,8 @@
 
 <style>
 .layout{display:grid;gap:26px;margin-top:22px}@media(min-width:960px){.layout{grid-template-columns:300px 1fr;align-items:start}}
-.pl{max-height:70vh;overflow:auto;padding-right:4px}
+.pl{max-height:calc(100vh - 340px);min-height:240px;overflow:auto;padding:0 4px 24px 0;overscroll-behavior:contain}
+@media(min-width:960px){.layout>aside{position:sticky;top:96px}}
 .pl h3{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px}
 .pl button{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-align:left;font:500 15px/1.25 var(--sans);min-height:48px;margin-bottom:6px}
 .pl button[aria-current=true]{background:var(--teal-900);color:var(--paper);border-color:var(--teal-900)}
@@ -55,13 +56,13 @@
 <div class="tip">Changes you save are drafts. They go live when you press <b>Publish</b>, the gold button at the top of the page (it stays in view as you scroll). Publishing rebuilds the procedure pages.</div>
 
 </main>
-<script src="../assets/js/admin-shell.js?v=20261127j" data-active="procedures"></script>
-<script src="../data/site.js?v=20261127j"></script>
+<script src="../assets/js/admin-shell.js?v=20261212h" data-active="procedures"></script>
+<script src="../data/site.js?v=20261212h"></script>
 <script>window.NPS_BASE='../';</script>
-<script src="../data/procedures.js?v=20261127j"></script>
-<script src="../data/images.js?v=20261127j"></script>
-<script src="../data/procedure-content.js?v=20261127j"></script>
-<script src="../data/library.js?v=20261127j"></script>
+<script src="../data/procedures.js?v=20261212h"></script>
+<script src="../data/images.js?v=20261212h"></script>
+<script src="../data/procedure-content.js?v=20261212h"></script>
+<script src="../data/library.js?v=20261212h"></script>
 <script>
 
 (function(){
@@ -97,7 +98,7 @@
       '<label class="field-a">Also known as <span class="hint">(one per line; how people search)</span><textarea data-lines="aka">'+esc(toLines(val(p,'aka')))+'</textarea></label>'+
       '<label class="field-a">Goals in their own words <span class="hint">(one per line; improves search)</span><textarea data-lines="concerns">'+esc(toLines(val(p,'concerns')))+'</textarea></label></div>'+
       '<div class="field-a" style="margin-top:14px">Card picture</div><div class="libg">'+imgs.map(function(k){return '<button type="button" data-img="'+esc(k)+'" aria-pressed="'+(k===p.img)+'" aria-label="'+esc(k)+'"><img src="'+NPS.images[k].src+'" alt=""></button>';}).join('')+'</div>'+
-      '<div class="field-a" style="margin-top:16px">Related procedures</div><div class="chk">'+P.filter(function(x){return x.id!==p.id;}).map(function(x){return '<label><input type="checkbox" data-rel="'+esc(x.id)+'"'+(rel.indexOf(x.id)>-1?' checked':'')+'> '+esc(x.title.replace(/\s*\(.*\)/,''))+'</label>';}).join('')+'</div></div>'+
+      '<div class="field-a" style="margin-top:16px">Related procedures</div><div class="chk">'+all().filter(function(x){return x.id!==p.id&&!x.deleted;}).map(function(x){return {id:x.id,t:String(x.title||x.id).replace(/\s*\(.*\)/,'')};}).sort(function(a,b){return a.t.localeCompare(b.t,undefined,{sensitivity:'base'});}).map(function(x){return '<label><input type="checkbox" data-rel="'+esc(x.id)+'"'+(rel.indexOf(x.id)>-1?' checked':'')+'> '+esc(x.t)+'</label>';}).join('')+'</div></div>'+
       '<div class="panel" style="margin-top:14px"><h2>Page content</h2><p class="intro" style="margin:0">Only what is special about this procedure. Common answers live once on “Your visit”.</p><div class="two-col" style="margin-top:14px">'+
       '<label class="field-a" style="grid-column:1/-1">Overview paragraphs <span class="hint">(blank line between paragraphs)</span><textarea data-c="overview">'+esc(((g('overview')||[]).join?(g('overview')||[]).join('\n\n'):g('overview'))||'')+'</textarea></label>'+
       '<label class="field-a">May be a good fit if <span class="hint">(one per line)</span><textarea data-c="good">'+esc(toLines(g('good')))+'</textarea></label>'+
@@ -119,7 +120,7 @@
   document.addEventListener('click',function(e){
     var t=e.target.closest('[data-tab]'); if(t){ var c=t.getAttribute('data-tab')==='c'; $('#tabP').hidden=c; $('#tabC').hidden=!c; document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-pressed',b===t);}); if(c) renderCats(); return; }
     var b=e.target.closest('[data-p]'); if(b){ cur=b.getAttribute('data-p'); history.replaceState(null,'','#'+cur); list(); render(); return; }
-    if(e.target.closest('#addP')){ var name=prompt('Name of the new procedure or treatment?'); if(!name||!name.trim()) return; var id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36).slice(-3); edits[id]={custom:true,title:name.trim(),cat:cats[0].key,kind:'non-surgical',blurb:'',detail:'',img:'f-glow',aka:[],concerns:[],related:[]}; cur=id; mark(); list(); render(); return; }
+    if(e.target.closest('#addP')){ var name=prompt('Name of the new procedure or treatment?'); if(!name||!name.trim()) return; var base=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'procedure', used={}; P.forEach(function(p){used[p.id]=1;}); Object.keys(edits).forEach(function(k){used[k]=1;}); var id=base, n2=2; while(used[id]) id=base+'-'+(n2++); edits[id]={custom:true,title:name.trim(),cat:cats[0].key,kind:'non-surgical',blurb:'',detail:'',img:'f-glow',aka:[],concerns:[],related:[]}; cur=id; mark(); list(); render(); return; }
     var im=e.target.closest('[data-img]'); if(im){ var p=all().filter(function(x){return x.id===cur;})[0]; set(p,'img',im.getAttribute('data-img')); render(); return; }
     var p2=all().filter(function(x){return x.id===cur;})[0];
     if(e.target.closest('[data-del]')){ if(confirm('Delete “'+p2.title+'”? It disappears from the site and search. You can restore it.')){ set(p2,'deleted',true); list(); render(); } return; }

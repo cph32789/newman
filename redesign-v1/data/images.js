@@ -70,6 +70,13 @@ NPS.imageSettings = NPS.imageSettings || {};   /* Admin writes here (saved per s
     s.image = s.image || (extra && extra.image);
     return s;
   };
+  /* Shape of a before/after box: the photo's own width/height, so nothing is cut off by default.
+     Both halves of a pair use the Before photo's shape so they line up. Kept between 3:5 and 2:1. */
+  NPS.pairRatio = function (view) {
+    var im = view && ((view.before && NPS.images[view.before.image]) || (view.after && NPS.images[view.after.image]));
+    var r = im && im.w && im.h ? im.w / im.h : 0.8;
+    return Math.max(0.6, Math.min(2, r));
+  };
   NPS.fitStyle = function (s) {
     return '--fx:' + pct(s.fx == null ? 50 : s.fx) + ';--fy:' + pct(s.fy == null ? 50 : s.fy) + ';--zoom:' + (s.zoom || 1) + ';--fit:' + (s.fit === 'contain' ? 'contain' : 'cover');
   };

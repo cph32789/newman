@@ -1,6 +1,16 @@
 # Launch checklist: newmanplasticsurgery.com (Redesign v1)
 
-Status: DRAFT for review. Nothing here has been done yet. Tick each box as you go and write the date and initials beside it.
+Status: DRAFT for review. Tick each box as you go and write the date and initials beside it.
+
+**Decisions (8 Dec 2026):** client creates and pays for their own Render account. Code stays in the developer's GitHub. Email and all other GoDaddy settings stay as they are. Official address is `newmanplasticsurgery.com` (no www). Target launch **Fri 11 Dec** (early morning, in person with the client), fallback Tue 15 Dec. See `docs/MIGRATION-PLAN-GODADDY.md` for the day-by-day schedule and the Thursday 5 pm go/no-go list.
+
+**Built since the first draft:** the redirect map (`docs/REDIRECT-MAP.csv`), 301 redirects that keep `gclid` and `utm_*`, `robots.txt`, `sitemap.xml`, the indexing switch, and `www` to apex.
+
+## 0a. Open launch blockers (11 Dec)
+
+- [ ] **Set up Render for the client** (`docs/RENDER-SETUP-CLIENT.md`).
+- [ ] **Set up Resend** (`docs/RESEND-SETUP.md`), at least the fast path.
+- [ ] Merge the launch branch to `main`.
 
 ## 0. What we know about the current site
 
@@ -63,7 +73,7 @@ Content and sign-off:
 Settings that must change from preview to real:
 - [ ] `SITE_URL` set to `https://newmanplasticsurgery.com` (canonical links, share cards, sitemap).
 - [ ] Preview password gate **turned off** (remove `PREVIEW_PASSWORD`) so visitors and Google can see the site.
-- [ ] Search engines allowed (no "noindex"). Confirm `robots.txt` and `sitemap.xml` exist and are correct.
+- [ ] Search engines allowed. The site is indexable only when `SITE_URL` is set **and** `PREVIEW_PASSWORD` is empty. Confirm `/robots.txt` allows crawling and `/sitemap.xml` lists about 53 pages.
 - [ ] Admin password changed from the preview one and stored in a password manager. Emailed sign-in code added (planned).
 - [ ] Contact form: recipient address chosen, Resend (email) key added, Turnstile (spam check) keys added, a real test message received. ______
 - [ ] Email deliverability records added for the form's sender (SPF, DKIM, DMARC), in a way that does not break the existing email (see step 1).
@@ -71,16 +81,58 @@ Settings that must change from preview to real:
 - [ ] Page edits baked into the HTML (so Google sees edited text without running scripts). *To build before launch.*
 
 Redirects (protects Google ranking, the most common thing to get wrong):
-- [ ] Match every old URL in `old-urls.csv` to its new page. Old WordPress paths such as `/facelift/` must 301-redirect to the right new page. *The redirect list and the server support still need to be built.* ______
-- [ ] Test the full list after the redirect list is loaded. Anything left over gets sent to the nearest page, not a 404.
+- [x] Redirect map built: 337 old URLs in `docs/REDIRECT-MAP.csv` (292 exact, 19 hub, 16 close, 9 gap). Server support done.
+- [ ] Review the 16 "close" and 9 "gap" rows with the client (after launch is fine). Decide which need a real page (skin cancer reconstruction, facial implants, acne, dermaplaning).
+- [ ] Compare against `old-urls.csv` from Search Console and Analytics: any old URL with traffic that is not in the map gets added.
+- [ ] Test 20+ old URLs on the live domain after launch (with `?gclid=test` on a few).
+
+Ads and analytics:
+- [ ] Google Analytics (GA4) measurement ID, Google Ads tag, Meta pixel and call-tracking script installed on the new site. *Not done: the new site has none yet.*
+- [ ] Old conversions listed and rebuilt as events (form submit, click-to-call). Tested.
+- [ ] Every ad final URL exported and matched with `REDIRECT-MAP.csv`. Updated to the new pages after launch.
+- [x] Privacy & terms page built at `/privacy/`, linked in the footer, menu and form. The practice reads the "What this website collects" section and confirms it. Recheck after the Google tags go in.
+- [x] Preview wording removed from the footer and the contact form (they said "design preview" and "this form does not send anything yet").
 
 Domain on Render:
-- [ ] Add `newmanplasticsurgery.com` and `www.newmanplasticsurgery.com` as custom domains in the Render dashboard. Render shows the exact DNS records to create. Leave this page open. Do not change DNS yet.
-- [ ] Pick the one official address (with or without www) and redirect the other to it.
+- [ ] Client has a Render account with billing; developer invited; service created from the Blueprint; Admin data exported and imported.
+- [ ] Add `newmanplasticsurgery.com` and `www.newmanplasticsurgery.com` as custom domains in the **client's** Render dashboard. Render shows the exact DNS records to create. Leave this page open. Do not change DNS yet.
+- [x] Official address decided: `newmanplasticsurgery.com`. The server redirects `www` to it automatically once live.
+- [ ] `render.yaml` and the redirect work merged to `main` (Render deploys `main`).
 
 Reliability:
-- [ ] Render plan confirmed to stay always-on (no sleeping). Disk attached. Backups: copy `state.json` and `/uploads` off Render weekly (Admin > Export). A test restore done once.
+- [ ] Render plan confirmed to stay always-on (no sleeping). Disk attached. Backups: Admin > Settings > Download backup weekly (it includes uploaded photos), saved to Google Drive. Restore tested 11 Dec (Admin > Settings > Restore from file).
 - [ ] Uptime monitor set up (free tools such as UptimeRobot) that emails the team if the site is down.
+
+## Old-site audit: what the old site has that the new one needs (checked 9 Dec 2026)
+
+Checked all 383 pages of the mirror (`original/`) for legal notices, tracking, forms, documents and credentials.
+
+**Legal and HIPAA**
+- The old site has **no** HIPAA notice, Notice of Privacy Practices, accessibility statement or cookie banner. Its only legal text is the "Terms of Use & Privacy Policy" page, which is carried over unchanged onto `/privacy/`.
+- The old site has **no web forms at all** (only site search, and no PDFs or patient documents). Patients phoned or emailed. The new consultation form is *new* data collection (name, email, phone, goals, saved procedures), sent through Render, Resend (email) and optionally Cloudflare Turnstile.
+- [ ] Ask the practice: do they have a **Notice of Privacy Practices**? If yes, link it from `/privacy/` (the page already refers to it). If no, they need one for patients, regardless of the website.
+- [ ] Ask the practice's privacy officer or counsel whether the form needs a **business associate agreement** with any of Render, Resend or Cloudflare. Reduce the exposure meanwhile: keep the "no private medical information" warning, and set Admin > Settings so the notification email leaves out the goals text.
+- [ ] Optional after launch: an accessibility statement and an accessibility check.
+
+**Tracking and ad accounts** (from the old home page; tags loaded through Google Tag Manager are not visible from outside)
+- Google Tag Manager container **`GTM-NDDW9FB`** on every page. We cannot see its tags without access.
+- Meta (Facebook) pixel **`910337659369383`**, hard-coded on the page.
+- Two **Universal Analytics** IDs (`UA-21183065-2`, `UA-101627872-1`). Universal Analytics stopped collecting data in July 2023, so these do nothing. Check Google Analytics 4 is set up inside the GTM container.
+- Two **`google-site-verification`** meta tags. If either proves Search Console (or Google Business Profile) ownership, it must stay on the new site, or verification breaks at cutover. Prefer a DNS TXT record, or add both tags to the new pages.
+- Leftover share buttons (AddThis, ShareThis) and DoubleClick prefetch links. Not needed.
+- [ ] Get **view access to the GTM container** and export its tag list. Simplest continuity: install the same GTM container (`GTM-NDDW9FB`) on the new site, then rebuild form-submit and click-to-call triggers.
+- [ ] Confirm which Google account owns each verification tag.
+
+**Contact details and profiles**
+- [x] **Done (9 Dec).** The old contact page's details are now on the new site: `info@newmanplasticsurgery.com` and `billing@newmanplasticsurgery.com` (Location page, Insurance & financing, footer, privacy page), plus fax 407.481.9506 in the footer. Publishing the addresses was the client's decision; it makes them scrapable by spam bots (the form's spam protection no longer covers email sent straight to `info@`).
+- [x] **Done (9 Dec).** Twitter (`@npsorlando`) and LinkedIn (company page) added to the footer, menu and home page social buttons, matching the old site's six links.
+
+**Credentials**
+- **Correction:** an earlier version of this audit said the new site did not state Dr. Newman's board certification. That was wrong: the Meet Dr. Newman page and the home page already say "board certified by the American Board of Plastic Surgery", and Dzi is listed as a board certified physician assistant.
+- [x] **Done (9 Dec).** Added what was actually missing, using the old site's wording: "All clinical staff are board-certified in their fields, meaning they have undergone extensive training and rigorous testing to achieve this status." (Our team and Meet pages), and the home page title now reads "Board-Certified Plastic Surgeon Orlando, FL | Newman Plastic Surgery" as on the old site.
+
+**Already known (no old-site equivalent)**
+- Skin cancer reconstruction, facial implants, acne treatment and dermaplaning pages (see `docs/REDIRECT-MAP.csv`, "gap" rows).
 
 ## 5. Lower the risk window (2 days before)
 
