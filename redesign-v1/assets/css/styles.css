@@ -362,6 +362,7 @@ img:not(.fit){height:auto}
 .socials a:hover{background:var(--champagne);border-color:var(--champagne);color:var(--teal-950)}
 .socials svg{width:20px;height:20px;fill:currentColor}
 .legal{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;padding-top:26px;font-size:14px;color:rgba(255,251,244,.6)}
+.legal .llinks{display:flex;flex-wrap:wrap;gap:6px 24px}
 @media(min-width:900px){.foot{padding-bottom:40px}.foot .top{grid-template-columns:1.1fr 2fr}.cols{grid-template-columns:repeat(4,1fr)}}
 
 /* ---------- Mobile tab bar (the "app" layer) ---------- */
