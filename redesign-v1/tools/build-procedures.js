@@ -611,7 +611,7 @@ function buildMeet() {
       <a class="mcard" href="../#explore/Face"><b>Face</b><span>Facial, brow and eyelid rejuvenation.</span></a>
       <a class="mcard" href="../#explore/Breast"><b>Breast</b><span>Augmentation, reduction and lift, plus reconstruction.</span></a>
       <a class="mcard" href="../#explore/Body"><b>Body</b><span>Abdominoplasty, thigh lift, liposuction and massive weight loss reconstruction.</span></a>
-      <a class="mcard" href="../#explore/Skin%20%26%20aesthetics"><b>Minimally invasive</b><span>Peels, lasers, fillers, Botox®, implants and fat injections.</span></a>
+      <a class="mcard" href="../#explore/Skin%20%26%20aesthetics"><b>Minimally invasive</b><span>Peels, lasers, fillers, neuromodulators, implants and fat injections.</span></a>
     </div>
     <div class="pgrid" style="margin-top:56px;align-items:start">
       <div class="pmain"><h3 style="margin-top:0">Reconstructive surgery</h3>

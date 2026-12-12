@@ -72,7 +72,7 @@
 
   /* ---------- Search (Instagram-style screen: Recent, Suggested, Explore) ---------- */
   var qEl = $('#q'), sBody = $('#sbody'), qClear = $('#qClear'), searchDlg = $('#sheet-search');
-  var POP = ['Rhinoplasty', 'Breast augmentation', 'Facelift', 'Botox', 'Tummy tuck', 'Eyelid surgery', 'Lip filler', 'Microneedling'];
+  var POP = ['Rhinoplasty', 'Breast augmentation', 'Facelift', 'Neuromodulators', 'Tummy tuck', 'Eyelid surgery', 'Lip filler', 'Microneedling'];
   var TILES = [
     { label: 'Midlife refresh', sub: 'Where to begin', q: 'menopause', image: 'cat-skin', fy: 30 },
     { label: 'Face', sub: 'Lifts, eyes, nose', explore: 'Face', image: 'cat-face', fy: 35 },
