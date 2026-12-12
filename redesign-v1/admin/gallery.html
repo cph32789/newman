@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Gallery | Admin preview | Newman Plastic Surgery</title>
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="stylesheet" href="../assets/css/fonts.css?v=20261127j">
-<link rel="stylesheet" href="../assets/css/styles.css?v=20261127j">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=20261212g">
+<link rel="stylesheet" href="../assets/css/styles.css?v=20261212g">
 <link rel="stylesheet" href="../assets/css/admin.css?v=20261212b">
 </head>
 <body class="adm">
@@ -50,13 +50,13 @@
   <div class="pbtn"><button class="btn btn--ink btn--sm" id="dOk" type="button">Add gallery</button><button class="btn btn--line btn--sm" id="dNo" type="button">Cancel</button></div>
 </dialog>
 
-<script src="../assets/js/admin-shell.js?v=20261127j" data-active="gallery"></script>
-<script src="../data/site.js?v=20261127j"></script>
-<script src="../data/procedures.js?v=20261127j"></script>
+<script src="../assets/js/admin-shell.js?v=20261212g" data-active="gallery"></script>
+<script src="../data/site.js?v=20261212g"></script>
+<script src="../data/procedures.js?v=20261212g"></script>
 <script src="../assets/js/admin-procnames.js?v=20261211a"></script>
-<script src="../data/images.js?v=20261127j"></script>
+<script src="../data/images.js?v=20261212g"></script>
 <script>window.NPS_BASE='../';</script>
-<script src="../data/library.js?v=20261127j"></script>
+<script src="../data/library.js?v=20261212g"></script>
 <script>
 (function(){
   var NPS=window.NPS, L=NPS.library, P=NPS.procedures, byProc={}; P.forEach(function(p){byProc[p.id]=p;});
@@ -163,7 +163,7 @@
   /* ---------- crop & adjust a photo (focus point, zoom, whole-photo, rotate); the original is never cut ---------- */
   var cdlg=$('#dCrop'), cr=null;
   function cShow(){ var s={fx:cr.fx,fy:cr.fy,zoom:cr.zoom,fit:cr.fit?'contain':'cover'}; $('#cImg').setAttribute('style',NPS.fitStyle(s)); $('#cImg').src=cr.src; $('#cZoom').value=cr.zoom; $('#cZo').textContent=(+cr.zoom).toFixed(2)+'×'; $('#cFit').checked=!!cr.fit; $('#cZoom').disabled=!!cr.fit; }
-  function cOpen(c,vi,ba){ var ph=c.views[vi][ba], im=NPS.images[ph.image]; if(!im) return; cr={id:c.id,vi:vi,ba:ba,src:im.src,fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',rot:null,orig:{fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',src:im.src}}; $('#cMsg').textContent=''; cShow(); cdlg.showModal(); }
+  function cOpen(c,vi,ba){ var ph=c.views[vi][ba], im=NPS.images[ph.image]; if(!im) return; cr={id:c.id,vi:vi,ba:ba,src:im.src,fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',rot:null,orig:{fx:ph.fx==null?50:ph.fx,fy:ph.fy==null?40:ph.fy,zoom:ph.zoom||1,fit:ph.fit==='contain',src:im.src}}; $('#cMsg').textContent=''; $('#cFrame').style.aspectRatio=String(NPS.pairRatio(c.views[vi])); cShow(); cdlg.showModal(); }
   main.addEventListener('click',function(e){ var b=e.target.closest('[data-crop]'); if(!b) return; var li=b.closest('.cs'), c=caseOf(li); if(!c) return; cOpen(c,+b.closest('.vw').getAttribute('data-vi'),b.getAttribute('data-crop')); });
   /* Drag moves the photo WITH the pointer (drag right = photo moves right). The focus point works the other way round, so convert the pixel move into a focus change. */
   var cDrag=null;

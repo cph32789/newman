@@ -628,7 +628,9 @@ html.pp{scroll-padding-top:calc(var(--hdr) + 76px)}
 @media(min-width:1100px){.cases{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .case{background:var(--paper);color:var(--ink);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px -30px rgba(0,0,0,.6)}
 .case .pair{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--sand-2);position:relative}
-.case .half{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--sand-2)}
+.case .half{position:relative;aspect-ratio:var(--ar,4/5);overflow:hidden;background:var(--sand-2)}
+/* phones: wide photos stack Before above After at full width, so nothing is cut off */
+@media(max-width:759px){.case .pair[data-wide]{grid-template-columns:minmax(0,1fr)}}
 .case .half .lb{position:absolute;left:12px;bottom:10px;z-index:2;color:#fff;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.65)}
 .case .views{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
 .case .views button{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font:500 14px/1 var(--sans)}
@@ -684,7 +686,7 @@ html.pp{scroll-padding-top:calc(var(--hdr) + 76px)}
   .cases[data-n="1"]{grid-template-columns:minmax(0,1fr)}
   .cases[data-n="1"] .case{display:grid;grid-template-columns:1.45fr 1fr;grid-template-rows:auto 1fr}
   .cases[data-n="1"] .case .pair{grid-row:1/3;grid-column:1}
-  .cases[data-n="1"] .case .half{aspect-ratio:4/4.4}
+  .cases[data-n="1"] .case .half{aspect-ratio:var(--ar,4/4.4)}
   .cases[data-n="1"] .case .views{grid-column:2;grid-row:1;padding:36px 36px 0}
   .cases[data-n="1"] .case .cinfo{grid-column:2;grid-row:2;padding:18px 36px 38px;justify-content:flex-start}
   .cases[data-n="1"] .case .cinfo b{font-size:clamp(30px,2.6vw,38px)}

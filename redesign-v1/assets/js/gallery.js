@@ -38,12 +38,13 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-verify]') && !verified && dlg) { e.preventDefault(); dlg.showModal(); } });
 
   /* ---------- case markup ---------- */
-  function photo(ph, label, gated) {
+  function photo(ph, label, gated, ar) {
     var im = NPS.images[ph.image]; if (!im) return '';
     var src = gated ? 'data-src="' + im.src + '"' : 'src="' + im.src + '"';
-    return '<div class="half frame"><img class="fit" ' + src + ' alt="' + esc(im.alt) + '" width="' + im.w + '" height="' + im.h + '" loading="lazy" decoding="async" style="' + NPS.fitStyle(ph) + '"><span class="lb">' + label + '</span></div>';
+    return '<div class="half frame" style="--ar:' + ar.toFixed(3) + '"><img class="fit" ' + src + ' alt="' + esc(im.alt) + '" width="' + im.w + '" height="' + im.h + '" loading="lazy" decoding="async" style="' + NPS.fitStyle(ph) + '"><span class="lb">' + label + '</span></div>';
   }
-  function pair(c, v, gated) { var view = c.views[v]; return photo(view.before, 'Before', gated) + photo(view.after, 'After', gated); }
+  function pair(c, v, gated) { var view = c.views[v], ar = NPS.pairRatio(view); return photo(view.before, 'Before', gated, ar) + photo(view.after, 'After', gated, ar); }
+  function wideAttr(c, v) { return NPS.pairRatio(c.views[v]) > 1.05 ? ' data-wide' : ''; }
   function info(c, link) {
     var s = c.show || {}, bits = [];
     if (c.age && s.age !== false) bits.push(c.age + ' years old');
@@ -68,7 +69,7 @@
     box.setAttribute('data-n', Math.min(cases.length, 3));
     box.innerHTML = cases.map(function (c) {
       var gated = G.isGated(c) && !verified;
-      return '<article class="case" data-case="' + c.id + '"' + (gated ? ' data-gated="1"' : '') + '><div class="pair" data-pair>' + pair(c, 0, gated) +
+      return '<article class="case" data-case="' + c.id + '"' + (gated ? ' data-gated="1"' : '') + '><div class="pair" data-pair' + wideAttr(c, 0) + '>' + pair(c, 0, gated) +
         (gated ? '<button class="clock" type="button" data-verify aria-label="Confirm you are 18 or older to view these photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Photos for viewers 18+</b><span>Tap to confirm your age</span></button>' : '') + '</div>' +
         (c.views.length > 1 ? '<div class="views" role="group" aria-label="Choose a view">' + c.views.map(function (v, i) { return '<button type="button" data-view="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(v.label) + '</button>'; }).join('') + '</div>' : '') +
         info(c, opts.links ? { exclude: opts.exclude } : null) + '</article>';
@@ -78,7 +79,7 @@
       $$('[data-view]', el).forEach(function (b) {
         b.addEventListener('click', function () {
           var i = +b.getAttribute('data-view'), gated = el.hasAttribute('data-gated'), p = $('[data-pair]', el), lock = $('.clock', el);
-          p.innerHTML = pair(c, i, gated); if (lock) p.appendChild(lock);
+          p.innerHTML = pair(c, i, gated); if (wideAttr(c, i)) p.setAttribute('data-wide', ''); else p.removeAttribute('data-wide'); if (lock) p.appendChild(lock);
           $$('[data-view]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
         });
       });
