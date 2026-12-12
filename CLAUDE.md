@@ -16,6 +16,10 @@
 - Proposing designs, specs and plans in chat.
 - Editing **this file** only when the owner asks.
 
+## Recently completed
+
+- **Case import** (Admin > Import Case) is built, tested and live. It imports before/after cases and photos from a folder (`cases.json` plus photos). Format, rules and the AI prompt are in `docs/CASE-IMPORT.md`. Changes to it still need the owner's permission like everything else.
+
 ## Open work awaiting approval
 
-- **Case import** (bulk import of before/after cases and photos via `cases.json` plus photo files, into Gallery admin). Design only so far; no code has been written. Do not start building it until the owner says to.
+- None at the moment.
