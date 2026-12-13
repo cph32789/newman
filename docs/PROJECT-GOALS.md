@@ -10,7 +10,9 @@ directions, **style and look-and-feel win** (goal 9).
 2. **Mobile first, stunning on desktop.** Every page is optimized for phones
    and looks stunning in a desktop browser. On a phone it should look and feel
    like a bespoke app (tab bar, slide-up sheets, thumb-friendly) — but we are
-   **not** building a native app.
+   **not** building a native app. **This applies to the whole site, always:**
+   design the phone layout first, check every change on a phone-sized screen,
+   and never let filters or controls push the content down (see `CLAUDE.md`).
 3. **Every section of every page looks and feels the same.** One design
    system, a clean and concise experience. No section invents its own colors,
    type sizes, spacing or components (see `DESIGN-SYSTEM.md`).
